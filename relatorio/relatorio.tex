@@ -1,0 +1,715 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Relatório técnico do projeto FalAI (Tema 9 -- IA aplicada a sistemas multimídia)
+% Disciplina Redes Multimídia (EN05228) -- UFPA -- 2026
+%
+% Modelo: SBC, com o estilo embutido no preâmbulo (precisa só do caption2.sty nesta pasta).
+% Compilar nesta pasta:
+%   pdflatex relatorio && bibtex relatorio && pdflatex relatorio && pdflatex relatorio
+% ou: latexmk -pdf relatorio
+%
+% REGRA DO PROJETO (CLAUDE.md, regra 2): nenhum número de WER, CER, RTF, precisão,
+% recall ou MRR é digitado neste arquivo. As figuras de resultado são lidas de
+% ../results/figures/, geradas por src/report.py a partir de results/raw.csv.
+% Enquanto o arquivo não existir, aparece uma caixa indicando a pendência.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\documentclass[12pt]{article}
+
+% ============================================================
+% Estilo SBC embutido (equivalente a sbc-template.sty)
+% Original: Jomi Hubner & Rafael Bordini, jun. 2001 (atualizado em 2005).
+% ============================================================
+\RequirePackage[a4paper,top=3.5cm,left=3cm,right=3cm,bottom=2.5cm]{geometry}
+\RequirePackage[bf,sf,footnotesize,indent]{caption2}
+\RequirePackage{times}
+
+\makeatletter
+
+\parindent 1.27cm
+\parskip   6pt
+
+\flushbottom
+
+\setlength{\captionmargin}{0.8cm}
+\renewcommand{\captionfont}{\sffamily\footnotesize\bfseries}
+\renewcommand{\captionlabeldelim}{.}
+
+\renewcommand{\normalsize}{\@setfontsize\normalsize\@xiipt\@xivpt}
+\newcommand{\XIIIPT}{\@setfontsize\xiiipt{13}{17}}
+\newcommand{\XVIPT}{\@setfontsize\xvipt{16}{20}}
+
+\newcounter{instn}
+\setcounter{instn}{1}
+\newcommand{\instnum}{\arabic{instn}}
+\newcommand{\inst}[1]{\ensuremath{^{#1}}}
+\newcommand{\nextinstitute}{\\\mbox{}\\[-6pt] \addtocounter{instn}{1}\inst{\instnum}}
+\newcommand{\email}[1]{\\\mbox{}\\[-6pt]\footnotesize\texttt{#1}}
+\renewcommand{\and}{, }
+
+\setlength\leftmargini   {1.27cm}
+\setlength\leftmargin    {\leftmargini}
+\setlength\leftmarginii  {\leftmargini}
+\setlength\leftmarginiii {\leftmargini}
+\setlength\leftmarginiv  {\leftmargini}
+\setlength  \labelsep    {.5em}
+\setlength  \labelwidth  {\leftmargini}
+\addtolength\labelwidth  {-\labelsep}
+\def\@listI{\leftmargin\leftmargini
+            \parsep 0\p@ \@plus1\p@ \@minus\p@
+            \topsep 0\p@ \@plus2\p@ \@minus4\p@
+            \itemsep0\p@}
+\let\@listi\@listI
+\@listi
+\def\@listii {\leftmargin\leftmarginii
+              \labelwidth\leftmarginii
+              \advance\labelwidth-\labelsep
+              \topsep    0\p@ \@plus2\p@ \@minus\p@}
+\def\@listiii{\leftmargin\leftmarginiii
+              \labelwidth\leftmarginiii
+              \advance\labelwidth-\labelsep
+              \topsep    0\p@ \@plus\p@\@minus\p@
+              \parsep    \z@
+              \partopsep \p@ \@plus\z@ \@minus\p@}
+
+\renewcommand\section{\@startsection{section}{1}{\z@}%
+                       {-6\p@ \@plus -4\p@ \@minus -4\p@}%
+                       {0\p@ \@plus 4\p@ \@minus 4\p@}%
+                       {\normalfont\XIIIPT\bfseries\boldmath
+                        \rightskip=\z@ \@plus 8em\pretolerance=10000 }}
+
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+                       {-6\p@ \@plus -4\p@ \@minus -4\p@}%
+                       {0\p@ \@plus 4\p@ \@minus 4\p@}%
+                       {\normalfont\normalsize\bfseries\boldmath
+                        \rightskip=\z@ \@plus 8em\pretolerance=10000 }}
+
+\RequirePackage{titlesec}
+\titlelabel{\thetitle.\hspace{1ex}}
+
+\pagestyle{empty}
+
+\newcommand{\authortag}[1]{$^{#1}$}
+
+\def\address#1{\gdef\@address{#1}}
+
+\def\@maketitle{\newpage
+ \begin{center}
+\vspace*{-.7cm}
+  {\XVIPT\bf\@title\par}
+   \vglue 6pt plus 3pt minus 3pt
+  {\normalsize
+   \textbf{\begin{tabular}[t]{c}\@author\end{tabular}}\par}
+   \vglue 6pt plus 3pt minus 3pt
+  {\normalsize
+   \begin{tabular}[t]{c}\inst{\instnum}\@address\end{tabular}\par}
+   \vglue 6pt plus 3pt minus 3pt
+   \end{center}\par
+}
+\let\maketitleOLD\maketitle
+\renewcommand{\maketitle}{\maketitleOLD\thispagestyle{empty}}
+
+\renewenvironment{abstract}{%
+      \list{}{\advance\topsep by6pt\relax%
+      \leftmargin=0.8cm
+      \labelwidth=\z@
+      \listparindent=\z@
+      \itemindent\listparindent
+      \rightmargin\leftmargin}\item[\hskip\labelsep
+                                    \bfseries\itshape Abstract.]\itshape}%
+      {\endlist}
+
+\newenvironment{resumo}{%
+      \list{}{\advance\topsep by6pt\relax%
+      \leftmargin=0.8cm
+      \labelwidth=\z@
+      \listparindent=\z@
+      \itemindent\listparindent
+      \rightmargin\leftmargin}\item[\hskip\labelsep
+                                    \bfseries\itshape Resumo.]\itshape}%
+      {\endlist}
+
+\makeatother
+
+% ============================================================
+% Referências no formato SBC (trecho do sbc-template.sty original):
+% sem o rótulo [Autor Ano] na lista, com recuo nas linhas seguintes.
+% ============================================================
+\makeatletter
+\def\@lbibitem[#1]#2{\item[]\if@filesw
+      {\let\protect\noexpand
+       \immediate
+       \write\@auxout{\string\bibcite{#2}{#1}}}\fi\ignorespaces}
+\renewenvironment{thebibliography}[1]
+     {\section*{\refname
+        \@mkboth{\MakeUppercase\refname}{\MakeUppercase\refname}}%
+      \list{\@biblabel{\@arabic\c@enumiv}}%
+           {\settowidth\labelwidth{\@biblabel{#1}}%
+            \leftmargin\labelwidth
+            \advance\leftmargin\labelsep
+               \itemindent -\leftmargin
+               \itemsep 6pt
+            \@openbib@code
+            \usecounter{enumiv}%
+            \let\p@enumiv\@empty
+            \renewcommand\theenumiv{\@arabic\c@enumiv}}%
+      \sloppy
+      \clubpenalty4000
+      \@clubpenalty \clubpenalty
+      \widowpenalty4000%
+      \sfcode`\.\@m}
+     {\def\@noitemerr
+       {\@latex@warning{Empty `thebibliography' environment}}%
+      \endlist}
+\makeatother
+
+% ============================================================
+% Pacotes do relatório
+% ============================================================
+\usepackage[brazilian]{babel}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx,url}
+\usepackage{multirow}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{textcomp}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage[table,xcdraw]{xcolor}
+\usepackage[shortlabels]{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
+\graphicspath{{Figuras/}}
+
+% Captura de tela da interface, com moldura fina
+\newcommand{\tela}[2]{\fbox{\includegraphics[width=#2]{#1}}}
+
+\sloppy
+
+% Colunas de tabela alinhadas à esquerda
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+% Figura de resultado: inclui se o report.py já a gerou; senão, caixa de pendência.
+\newcommand{\resultfig}[2]{%
+  \IfFileExists{../results/figures/#1.pdf}%
+    {\includegraphics[width=#2]{../results/figures/#1.pdf}}%
+    {\fbox{\parbox[c][3.2cm][c]{\dimexpr#2-2\fboxsep-2\fboxrule\relax}{\centering\small
+      \texttt{results/figures/}\\\texttt{\detokenize{#1}.pdf}\\[2pt]
+      gerada na tela Resultados\\a partir de \texttt{results/raw.csv}\\[2pt]
+      \textit{(pendente: aguarda a campanha de medição)}}}}%
+}
+
+\title{FalAI: Inteligência Artificial Aplicada a Redes Multimídia na Análise, Indexação e Entrega de Vídeos de Aula \\
+\medskip
+\small{
+    \textit{Title: FalAI: Artificial Intelligence Applied to Multimedia Networks for the Analysis, Indexing and Delivery of Lecture Videos}
+}
+}
+
+\author{Rafael Doria Monteiro de Miranda\inst{1}, Sávio Luiz Sousa Miranda\inst{1},\\
+Luiz Gabriel Santos Moreira\inst{1}}
+
+\address{Faculdade de Computação (FACOMP) -- Universidade Federal do Pará (UFPA)\\
+  Belém -- PA -- Brasil\\[4pt]
+  {\small Matrículas: 202304940032 (R.\,D.\,M.\,Miranda), 202304940029 (S.\,L.\,S.\,Miranda),}\\
+  {\small 202304940001 (L.\,G.\,S.\,Moreira)}\\[2pt]
+  {\small Disciplina Redes Multimídia (EN05228) -- Prof.\ Raimundo Viégas Jr.}
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+\textbf{Introduction:} Stored video is the dominant class of traffic in multimedia networks, but a recorded lecture reaches the student as an opaque stream of bits: no captions, slide text only as pixels, and no index, so finding a passage means repositioning blindly and wasting prefetched data.
+\textbf{Objective:} This report presents FalAI, an application of artificial intelligence to a multimedia network application: an analysis stage that turns a lecture video into lightweight, synchronized and searchable metadata (WebVTT captions, one frame per slide with its recognized text) delivered over HTTP next to the video, and evaluates the trade-off between quality (WER/CER) and processing time of speech-to-text and OCR models on noisy lecture videos.
+\textbf{Methodology:} Grounded on multimedia networking textbooks, the system separates a content plane (offline AI: faster-whisper, Tesseract and EasyOCR, an ink-mask slide tracker) from a delivery plane (static HTTP server, HTML5 player with WebVTT and byte-range seeking). Everything is operated through a graphical interface, FalAI Studio. Evaluation uses human references, additive noise at 20, 10 and 0 dB SNR, image degradations that mimic lossy coding and adaptive-streaming resolution drops, and timing with warm-up and repetitions.
+\textbf{Results:} Both planes are implemented and covered by automated tests; the measurement campaign on the licensed dataset is in progress, so quantitative results come only from files generated by the pipeline.
+\par\textbf{Keywords:} Multimedia networks, artificial intelligence, video streaming, speech recognition, multimedia metadata.
+\end{abstract}
+
+\begin{resumo}
+\textbf{Introdução:} O vídeo armazenado é a classe dominante de tráfego nas redes multimídia, mas uma aula gravada chega ao estudante como um fluxo opaco de bits: sem legenda, com o texto dos slides só em pixels e sem índice, de modo que encontrar um trecho exige reposicionar às cegas e desperdiçar dados já pré-buscados.
+\textbf{Objetivo:} Este relatório apresenta o FalAI, uma aplicação de inteligência artificial a uma aplicação de rede multimídia: um estágio de análise que transforma o vídeo de aula em metadados leves, sincronizados e pesquisáveis (legenda WebVTT e um quadro por slide com o texto reconhecido), entregues por HTTP ao lado do vídeo, e avalia o trade-off entre qualidade (WER/CER) e tempo de processamento de modelos de STT e OCR em vídeos de aula com ruído.
+\textbf{Metodologia:} Com base nos livros de redes multimídia da disciplina, o sistema separa um plano de conteúdo (IA offline: faster-whisper, Tesseract e EasyOCR e um detector de slides por máscara de tinta) de um plano de entrega (servidor HTTP estático, player HTML5 com WebVTT e reposicionamento por intervalo de bytes). Toda a operação é feita por uma interface gráfica, o FalAI Studio. A avaliação usa gabarito humano, ruído aditivo com SNR de 20, 10 e 0~dB, degradações de imagem que imitam a codificação com perdas e a queda de resolução do streaming adaptativo, e medição de tempo com aquecimento e repetições.
+\textbf{Resultados parciais:} Os dois planos estão implementados e cobertos por testes automatizados; a campanha de medição sobre o conjunto de vídeos licenciados está em andamento, e os números virão apenas dos arquivos gerados pelo próprio pipeline.
+\par\textbf{Palavras-chave:} Redes multimídia, inteligência artificial, streaming de vídeo, reconhecimento de fala, metadados multimídia.
+\end{resumo}
+
+%=============================================================================
+\section{Introdução}
+%=============================================================================
+
+Kurose e Ross definem uma \emph{aplicação de rede multimídia} como qualquer aplicação de rede que empregue áudio ou vídeo, e lembram que o vídeo de fluxo contínuo armazenado já respondia por mais da metade do tráfego descendente nas redes de acesso, com previsão de chegar a cerca de 90\% do tráfego de consumo da Internet~\cite[§7.1]{kurose2013}. A aula gravada é um caso típico dessa classe: ela é posta num servidor e assistida sob demanda. O estudo das redes multimídia costuma se concentrar em \emph{como} esses bits chegam ao usuário: taxa de bits, buffer do cliente, pré-busca, adaptação à largura de banda, CDNs e qualidade de serviço. Mas há uma pergunta anterior: \emph{o que} esses bits significam para quem os recebe.
+
+Do ponto de vista do conteúdo, a aula gravada é um objeto pobre. Não tem legenda, o que exclui estudantes surdos e dificulta o estudo em ambiente ruidoso. O texto dos slides existe só como pixels. E não há índice: para reencontrar a explicação de um conceito, o estudante reposiciona o vídeo às cegas. Cada salto tem um custo de rede. No streaming por HTTP, o cliente pré-busca vídeo à frente do ponto de reprodução, e os dados pré-buscados que não chegam a ser vistos são largura de banda e recurso de servidor desperdiçados~\cite[§7.2.2]{kurose2013}. Li, Drew e Liu observam que o texto, como o das legendas, seria o meio mais útil para delimitar e indexar trechos de vídeo, mas que ele muitas vezes não existe, sobretudo em vídeos antigos~\cite[§20.6]{li2014}.
+
+Este trabalho trata o problema como uma questão de \textbf{inteligência artificial aplicada a redes multimídia}. O \textbf{FalAI} acrescenta à cadeia de distribuição de uma aplicação de vídeo armazenado um estágio de análise por IA, executado uma vez, no lado do provedor de conteúdo, antes da entrega. Esse estágio:
+\begin{enumerate}[(i)]
+  \item transcreve o áudio em português e gera uma legenda WebVTT sincronizada;
+  \item detecta cada slide, guarda um quadro completo de cada um e reconhece o texto por OCR;
+  \item publica esses resultados como arquivos de metadados pequenos, servidos por HTTP ao lado do vídeo;
+  \item alimenta uma página em que a busca ou o clique num slide leva o player direto ao instante certo, com uma única requisição de intervalo de bytes.
+\end{enumerate}
+Na terminologia de Rao, Bojkovic e Milovanovic, isso é uma \emph{adaptação cross-modal} de conteúdo, que vai da extração de quadros-chave (vídeo para imagens) à conversão de fala em texto e pode ser feita offline, gerando variantes para escolha no momento da entrega~\cite[§4.6.4]{rao2006}. Na de Havaldar e Medioni, é a criação automática de \emph{metadados} a partir do próprio sinal, condição para que mídias contínuas possam ser pesquisadas~\cite[cap.~15]{havaldar2010}.
+
+\textbf{Pergunta de investigação.} O enunciado pede uma pergunta técnica explícita. A do projeto é:
+\begin{quote}
+\emph{Qual é o trade-off entre qualidade (WER/CER) e tempo de processamento de modelos de STT e OCR em vídeos de aula com ruído?}
+\end{quote}
+Ela é central para uma rede multimídia: a qualidade decide se o metadado serve ao usuário, e o tempo de processamento decide onde e quando a IA pode rodar (offline no servidor, perto do usuário ou ao vivo).
+
+\textbf{Fronteira entre análise e transporte.} O Tema~9 pede que o trabalho diferencie a análise e a produção de mídia do seu transporte pela rede. O FalAI separa um \emph{plano de conteúdo}, em que a IA analisa o vídeo offline, de um \emph{plano de entrega}, em que vídeo e metadados trafegam por HTTP sem nenhuma inferência no caminho (Seção~\ref{sec:arquitetura}).
+
+\textbf{Contribuições.} (1) Uma aplicação de rede multimídia de código aberto~\cite{falai} que usa IA para enriquecer vídeo armazenado com metadados sincronizados e pesquisáveis; (2) um detector que explora a redundância temporal dos slides para guardar um quadro completo por slide; (3) um protocolo para medir qualidade e custo computacional da IA sob degradações típicas de captura, codificação e streaming adaptativo; (4) uma interface gráfica, o FalAI Studio, que opera todo o fluxo sem linha de comando; e (5) uma proposta de uso na disciplina, ligando cada parte do sistema aos conceitos de redes multimídia dos livros-texto (Seção~\ref{sec:disciplina}).
+
+%=============================================================================
+\section{Fundamentação Teórica}\label{sec:fundamentacao}
+%=============================================================================
+
+\subsection{Classes de aplicações de rede multimídia}
+
+Kurose e Ross dividem as aplicações de rede multimídia em três classes: áudio e vídeo de fluxo contínuo \emph{armazenados}, voz e vídeo sobre IP \emph{interativos} e áudio e vídeo de fluxo contínuo \emph{ao vivo}~\cite[§7.1.3]{kurose2013}. O vídeo armazenado tem três características: a reprodução começa antes do fim do download (fluxo contínuo); o usuário pode pausar e reposicionar (interatividade), com reação esperada em poucos segundos; e, uma vez iniciada, a reprodução segue a temporização original (reprodução contínua). A medida de desempenho mais importante é a vazão média, que precisa ficar acima da taxa de bits do vídeo. Já a voz interativa tolera pouco atraso (abaixo de 150~ms não é percebido; acima de 400~ms a conversa fica difícil), e transmissões ao vivo toleram atrasos de até cerca de dez segundos.
+
+Stallings separa ainda o tráfego \emph{elástico}, que se adapta a variações de atraso e vazão (transferência de arquivos, web), do \emph{inelástico}, que exige vazão mínima e atraso limitado, como o áudio e o vídeo em tempo real~\cite[cap.~22]{stallings2014}. O FalAI pertence à classe do vídeo armazenado. Os metadados que a IA gera (legenda, índice de slides, transcrição) são texto e imagens estáticas, isto é, tráfego elástico, entregue junto a um fluxo de vídeo de natureza contínua. Essa classificação orienta as decisões de arquitetura da Seção~\ref{sec:arquitetura}.
+
+\subsection{Representação digital do áudio e do vídeo}
+
+O áudio é digitalizado por amostragem, quantização e codificação (PCM). A voz telefônica usa 8 mil amostras por segundo e 8 bits por amostra (64~kbit/s); o CD usa 44.100 amostras e 16 bits, ou 705,6~kbit/s por canal~\cite[§7.1.2]{kurose2013}. O FalAI converte qualquer entrada para PCM de 16 bits, mono, a 16~kHz (256~kbit/s), a taxa esperada pelo modelo de fala; pelo teorema da amostragem, ela representa frequências até 8~kHz, faixa que cobre a inteligibilidade da voz.
+
+O vídeo é uma sequência de imagens com dois tipos de redundância que a compressão explora: a \emph{espacial}, dentro de cada imagem, e a \emph{temporal}, entre imagens sucessivas~\cite[§7.1.1]{kurose2013}. Os codificadores tiram proveito da temporal com quadros I, completos, e quadros P e B, codificados em relação aos anteriores~\cite[§7.4]{tanenbaum2021}. Uma aula com slides é um caso extremo de redundância temporal: a mesma imagem fica na tela por minutos. O detector de slides do FalAI usa a mesma ideia num nível semântico, guardando um quadro completo por slide em vez de um por segundo.
+
+\subsection{Streaming por HTTP, reposicionamento e DASH}
+
+No streaming por HTTP, o vídeo é um arquivo comum num servidor web; o cliente faz um \texttt{GET}, acumula bytes num buffer de aplicação e começa a tocar quando o buffer passa de um limiar. Usar HTTP sobre TCP facilita a passagem por firewalls e NATs e dispensa um servidor de controle de mídia; por isso YouTube e Netflix o adotam~\cite[§7.2.2]{kurose2013}. Para \emph{reposicionar}, o cliente envia uma nova requisição com o cabeçalho de intervalo de bytes (\texttt{Range}), e o servidor passa a enviar a partir daquele ponto. Os dados pré-buscados e não assistidos são desperdício, e por isso muitos sistemas limitam o buffer do cliente. Navegadores com HTML5 já trazem um player de mídia interno, que trata a interface, os erros de transmissão, a descompressão e o jitter~\cite[§7.4.3]{tanenbaum2021}.
+
+O streaming adaptativo (DASH) guarda várias versões do vídeo, com taxas de bits e resoluções diferentes, descritas num arquivo de \emph{manifesto}; o cliente mede a largura de banda e escolhe, trecho a trecho, a versão a pedir~\cite[§7.2.3]{kurose2013}\cite[§16.7]{li2014}. Para escalar, os provedores replicam o conteúdo em redes de distribuição de conteúdo (CDNs), perto dos usuários~\cite[§7.2.4]{kurose2013}. Duas consequências interessam ao FalAI: o usuário pode receber o slide numa resolução bem menor que a original; e todo arquivo estático, inclusive metadados, pode ser posto em cache numa CDN.
+
+\subsection{Sincronização de mídias}
+
+O que distingue uma aplicação multimídia de uma aplicação de dados comum é apresentar várias mídias de forma sincronizada. Rao et al. usam justamente o ensino a distância como exemplo: os slides devem estar sincronizados com o áudio do professor, ou o slide da tela não corresponde à explicação ouvida~\cite[§5.4]{rao2006}. No FalAI, cada item discreto (frase da legenda, slide, resultado de busca) recebe um carimbo de tempo da mídia contínua. A legenda entra como trilha WebVTT~\cite{webvtt}, que o navegador sincroniza com o relógio de reprodução.
+
+\subsection{Metadados e recuperação de conteúdo multimídia}
+
+Havaldar e Medioni explicam que buscar texto é fácil, mas buscar o \emph{conteúdo} de áudio e vídeo exige extrair semântica do sinal, problema ainda difícil. Na prática, a maior parte dos sistemas anota a mídia com texto, os \emph{metadados}, gerados por pessoas ou automaticamente por um programa~\cite[cap.~15]{havaldar2010}. O padrão MPEG-7 (\emph{Multimedia Content Description Interface}, ISO/IEC 15938) normaliza essas descrições: características extraídas do conteúdo viram descrições codificadas, que são armazenadas ou transmitidas e atendem a mecanismos de busca~\cite[§11.5]{li2014}. Para vídeo, a dimensão temporal é a principal diferença em relação a uma coleção de imagens, e uma forma clássica de navegação é o \emph{storyboard}, uma grade de quadros-chave~\cite[§20.6]{li2014}. O painel de slides do FalAI é um storyboard gerado automaticamente, e a transcrição com tempos supre o texto que, segundo os mesmos autores, costuma faltar.
+
+\subsection{IA para extração de conteúdo}
+
+\textbf{Reconhecimento de fala (STT).} O Whisper~\cite{radford2022} é um modelo \emph{encoder-decoder} baseado em Transformer~\cite{vaswani2017}, treinado com cerca de 680 mil horas de áudio multilíngue. Ele processa janelas de 30~s, convertidas em espectrogramas log-Mel, e gera o texto token a token. A família vai de \texttt{tiny} a \texttt{large}: modelos maiores tendem a errar menos e a custar mais. Em silêncio ou ruído, o decodificador pode \emph{alucinar} frases que ninguém disse; um detector de atividade de voz (VAD)~\cite{silerovad} corta os trechos sem fala.
+
+\textbf{OCR.} O Tesseract~\cite{smith2007,tesseract} segmenta a página em blocos e linhas e reconhece cada linha com uma rede LSTM; o EasyOCR~\cite{easyocr} usa um detector de texto neural e um reconhecedor, em geral mais robusto e mais caro. Slides de vídeo trazem fonte pequena, compressão com perdas e texto claro sobre fundo escuro.
+
+\subsection{Onde a IA executa: local, servidor ou nuvem}
+
+A IA tem custo computacional, e numa rede multimídia é preciso decidir onde executá-la. Li, Drew e Liu tratam a questão como \emph{offloading} de computação: tarefas pesadas podem migrar para a nuvem, mas a decisão depende da motivação (energia ou desempenho), do ganho esperado e dos requisitos de QoS da aplicação, como latência e qualidade; enviar muitos dados pela rede pode anular o ganho. Eles citam um assistente de voz em que um reconhecedor local decide se recorre à nuvem~\cite[§19.4]{li2014}. O FalAI roda localmente por padrão, inclusive o resumo por modelo de linguagem; a opção de usar uma API paga na nuvem existe, exige confirmação e registra o custo, o que permite comparar os dois lados desse trade-off.
+
+\subsection{QoS e QoE}
+
+A qualidade de serviço (QoS) é medida na rede: vazão, atraso, jitter e perda. A qualidade de experiência (QoE) é a percepção do usuário~\cite{itup10}. Tanenbaum, Feamster e Wetherall notam que, no vídeo, a QoE depende sobretudo do atraso para começar a tocar, das paralisações e da resolução, e que estimar a QoE a partir de medidas da rede é uma área fértil \emph{na interseção entre aprendizado de máquina e uso da rede}~\cite[§6.7.4]{tanenbaum2021}. O FalAI atua num ponto complementar: em vez de usar IA para gerir a rede, usa IA para melhorar a experiência com o conteúdo entregue (achar o trecho certo, ler a legenda), sem aumentar a exigência de vazão.
+
+\subsection{Métricas}\label{sec:metricas}
+
+\textbf{WER e CER.} A taxa de erro de palavras~\cite{morris2004} alinha a saída ao gabarito pela distância de edição: $\mathrm{WER} = (S + D + I)/N$, com $S$, $D$ e $I$ as substituições, remoções e inserções, e $N$ o número de palavras do gabarito. A CER é a mesma conta em caracteres, mais adequada ao OCR. A WER pode passar de 1 quando há muitas inserções.
+
+\textbf{Precisão e recall de palavras.} Para os slides, cuja ordem de leitura é ambígua, contam-se as palavras em comum $C$ (com multiplicidade): precisão $= C/|\text{saída}|$ e recall $= C/|\text{gabarito}|$. São as mesmas medidas usadas para quantificar resultados de busca~\cite[§20.4]{li2014}.
+
+\textbf{RTF.} O fator de tempo real é $\mathrm{RTF} = T_{\text{inferência}}/T_{\text{mídia}}$. É a métrica que liga a IA à rede: $\mathrm{RTF}<1$ é condição necessária (mas não suficiente) para gerar legenda de uma transmissão ao vivo sem acumular atraso.
+
+\textbf{Busca.} Precision@$k$ é a fração dos $k$ primeiros resultados que são relevantes; o MRR~\cite{manning2008} é a média, sobre as consultas $Q$, do inverso da posição do primeiro resultado relevante: $\mathrm{MRR} = \frac{1}{|Q|}\sum_{q\in Q} 1/\mathrm{pos}_q$.
+
+%=============================================================================
+\section{Trabalhos Relacionados e Tecnologias}\label{sec:relacionados}
+%=============================================================================
+
+Plataformas de vídeo já oferecem legendas automáticas, mas como caixa-preta: não se escolhe o modelo, não se mede o erro e o texto dos slides não é usado. O padrão MPEG-7~\cite[§11.5]{li2014} define \emph{como} descrever conteúdo multimídia, mas não \emph{como} extrair a descrição, que fica a cargo de algoritmos de análise. O Whisper~\cite{radford2022} mostrou que um único modelo, treinado com dados abundantes e supervisão fraca, transcreve vários idiomas com robustez, o que o torna adequado ao português sem treino adicional. O faster-whisper~\cite{fasterwhisper} o reimplementa sobre o CTranslate2~\cite{ctranslate2}, com quantização \texttt{int8} em CPU e \texttt{float16} em GPU. O CLIP~\cite{radford2021clip} aprende um espaço comum para imagens e textos e é a base natural de uma busca multimodal, prevista como extensão. Modelos de linguagem locais, servidos pelo Ollama~\cite{ollama}, como o Qwen2.5~\cite{qwen25}, permitem gerar resumos e capítulos sem enviar dados a terceiros.
+
+\begin{table}[!htbp]
+\centering
+\caption{Tecnologias adotadas e justificativa.}
+\label{tab:tecnologias}
+\small
+\begin{tabularx}{\textwidth}{@{}L{2.6cm}L{3.4cm}Y@{}}
+\toprule
+\textbf{Função} & \textbf{Escolha} & \textbf{Por quê} \\
+\midrule
+STT & faster-whisper 1.2.1 (tiny, base, small) & Modelos locais e gratuitos; \texttt{int8} viabiliza CPU; tamanhos diferentes permitem medir o trade-off \\
+OCR & Tesseract (\texttt{por}) e EasyOCR & Um motor clássico e leve contra um neural; comparação exigida \\
+Áudio e vídeo & FFmpeg e OpenCV & Extração de áudio PCM, leitura de quadros e processamento de imagem \\
+Entrega & HTTP, HTML5, WebVTT & Streaming por HTTP com reposicionamento por intervalo de bytes; legenda como trilha sincronizada; arquivos estáticos cacheáveis \\
+Interface gráfica & FalAI Studio (aplicação web local) & Opera todo o fluxo pelo navegador: biblioteca, processamento, gabarito, experimentos e resultados \\
+Métricas & jiwer e código próprio & WER/CER auditáveis com uma única normalização \\
+Resumo (opcional) & Ollama com Qwen2.5 7B & Local por padrão; nuvem paga só com confirmação \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+%=============================================================================
+\section{Metodologia}\label{sec:metodologia}
+%=============================================================================
+
+\subsection{Conjunto de dados e gabarito}
+
+O conjunto planejado tem seis aulas de 5 a 15 minutos, todas com licença de uso, registrada na biblioteca do Studio no momento do envio. Vídeos sem licença, usados só para depurar o código, ficam fora do relatório. De cada aula, um trecho de 2 a 3 minutos recebe gabarito humano, transcrito \emph{do zero} na tela Gabarito ouvindo o áudio, segundo regras definidas antes (números, hesitações, siglas). O gabarito nunca é gerado por um modelo, o que enviesaria a WER a favor dele. O gabarito dos slides vem do PDF original da aula, quando existe, ou é digitado à mão. Uma única normalização (minúsculas, sem pontuação, acentos mantidos) é aplicada ao gabarito e à saída.
+
+\subsection{Degradações que imitam a cadeia de rede}
+
+As condições de teste foram escolhidas para reproduzir o que acontece com a mídia entre a captura e a tela do estudante:
+\begin{itemize}
+  \item \textbf{Áudio com ruído branco aditivo} a 20, 10 e 0~dB de SNR ($\mathrm{SNR}_{\mathrm{dB}} = 10\log_{10} P_s/P_r$), com \emph{seed} fixa, representando microfone ruim e sala ruidosa. Com 0~dB, ruído e voz têm a mesma potência.
+  \item \textbf{Slides com resolução reduzida à metade}, como acontece quando o cliente DASH desce para uma versão de menor taxa de bits~\cite[§7.2.3]{kurose2013}.
+  \item \textbf{Slides com compressão JPEG de qualidade 30}, representando a codificação com perdas agressiva usada para caber numa taxa baixa.
+  \item \textbf{Slides com desfoque} (núcleo 9), representando captura fora de foco ou reescalonamento.
+\end{itemize}
+Ruído branco sintético é uma simplificação do ruído real de sala, registrada como limitação.
+
+\subsection{Protocolo de medição de tempo}
+
+(1) O modelo é carregado e medido à parte, e só a inferência entra no RTF; (2) uma execução de aquecimento é descartada; (3) a saída do modelo, que é produzida de forma preguiçosa, é consumida inteira \emph{dentro} do cronômetro; (4) cada configuração roda três vezes, com média, desvio e tamanho da amostra; (5) idioma, feixe e VAD são iguais para todos os modelos; e (6) todos os experimentos de uma comparação usam a mesma máquina e o mesmo dispositivo, registrados pelo sistema.
+
+\subsection{Análise de erros e reprodutibilidade}
+
+Cada trecho de erro do alinhamento é classificado à mão, na tela Erros do Studio, em categorias como nome próprio, sigla, número, termo técnico, sotaque, ruído, hesitação e alucinação. Os resultados vêm apenas do arquivo \texttt{results/raw.csv}, gravado pelos experimentos; tabelas e figuras são geradas a partir dele, sem números digitados à mão, e as versões das bibliotecas estão fixadas.
+
+%=============================================================================
+\section{Arquitetura e Implementação}\label{sec:arquitetura}
+%=============================================================================
+
+\subsection{Dois planos: análise por IA e entrega pela rede}
+
+A Figura~\ref{fig:arquitetura} mostra a arquitetura. Ela segue a organização em camadas de Rao et al., que separam aplicações, \emph{middleware} (codificação, streaming, distribuição de conteúdo) e rede~\cite{rao2006}. A IA fica inteiramente no \textbf{plano de conteúdo}, no lado do provedor: é uma etapa de adaptação cross-modal feita offline, que produz variantes textuais e visuais do vídeo. O \textbf{plano de entrega} é um streaming por HTTP comum: um servidor de arquivos estáticos e o player HTML5 do navegador. Nenhuma inferência acontece durante a reprodução, de modo que a IA não acrescenta atraso nem exige vazão extra no caminho do vídeo.
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  x=1cm, y=1cm,
+  box/.style={draw, rounded corners=2pt, align=center, font=\footnotesize, text width=3.5cm, minimum height=9mm, inner sep=2pt, fill=white},
+  opt/.style={box, dashed},
+  file/.style={draw, align=center, font=\scriptsize\ttfamily, text width=3.5cm, inner sep=3pt, fill=gray!12},
+  arr/.style={-{Stealth[length=2mm]}, thick},
+  darr/.style={-{Stealth[length=2mm]}, thick, dashed}
+]
+% ---------- Plano de conteúdo ----------
+\node[file] (mp4) at (7.5,0) {aula.mp4};
+\node[box] (aud) at (5,-1.5) {Extração de áudio\\(FFmpeg, 16 kHz mono)};
+\node[box] (sld) at (10,-1.5) {Detector de slides\\(SlideTracker, OpenCV)};
+\node[box] (stt) at (5,-3.1) {STT\\(faster-whisper)};
+\node[box] (ocr) at (10,-3.1) {OCR\\(Tesseract, EasyOCR)};
+\node[file] (vtt) at (5,-4.7) {legenda .vtt\\transcrição .json};
+\node[file] (sj)  at (10,-4.7) {frames/*.png\\slides.json};
+\node[opt]  (llm) at (7.5,-6.1) {Resumo e capítulos\\(LLM local, F9)};
+% avaliação
+\node[box] (deg) at (0,-1.5) {Degradação\\(ruído, blur, JPEG)};
+\node[box] (met) at (0,-3.1) {Métricas vs. gabarito\\(WER, CER, RTF)};
+\node[file] (raw) at (0,-4.7) {results/raw.csv};
+\node[box] (rep) at (0,-6.1) {Tela Resultados\\(tabelas e figuras)};
+\draw[arr] (mp4) -| (aud);
+\draw[arr] (mp4) -| (sld);
+\draw[arr] (aud) -- (stt);
+\draw[arr] (sld) -- (ocr);
+\draw[arr] (stt) -- (vtt);
+\draw[arr] (ocr) -- (sj);
+\draw[darr] (ocr) -- node[above, font=\scriptsize]{F10} (stt);
+\draw[darr] (vtt.south) |- (llm.west);
+\draw[arr] (aud) -- (deg);
+\draw[arr] (deg) -- (met);
+\draw[arr] (met) -- (raw);
+\draw[arr] (raw) -- (rep);
+% ---------- Plano de entrega ----------
+\node[file] (web)  at (0,-9.2) {web/data/\\(arquivos estáticos)};
+\node[box]  (http) at (5,-9.2) {Servidor HTTP\\(GET com Range; CDN)};
+\node[box]  (nav)  at (10,-9.2) {Navegador: player HTML5,\\WebVTT, slides, busca};
+\draw[thick] (vtt.south) -- ++(0,-0.25) coordinate (a1);
+\draw[thick] (sj.south) |- (0,-7.25) coordinate (bus);
+\draw[thick] (a1) -- (5,-7.25);
+\draw[darr] (llm.south) -- (7.5,-7.25);
+\draw[arr] (bus) -- (web);
+\draw[arr] (web) -- (http);
+\draw[arr] (http) -- (nav);
+\coordinate (dtop) at (0,-8.45);
+\begin{scope}[on background layer]
+\node[draw, fill=blue!4, rounded corners, inner xsep=6pt, inner ysep=5pt,
+  fit=(mp4)(aud)(sld)(stt)(ocr)(vtt)(sj)(llm)(deg)(met)(raw)(rep),
+  label={[font=\small\bfseries, anchor=south west, inner sep=2pt]north west:Plano de conteúdo (análise por IA, offline)}] (pc) {};
+\node[draw, fill=green!5, rounded corners, inner xsep=6pt, inner ysep=5pt,
+  fit=(web)(http)(nav)(dtop),
+  label={[font=\small\bfseries, anchor=south west, inner sep=2pt]north west:Plano de entrega (transporte, sem IA)}] {};
+\end{scope}
+\end{tikzpicture}%
+}
+\caption{Arquitetura do FalAI em dois planos. Linhas tracejadas indicam extensões opcionais; a seta F10 leva o texto do slide ao STT como contexto.}
+\label{fig:arquitetura}
+\end{figure}
+
+\subsection{O que trafega pela rede}
+
+A Tabela~\ref{tab:trafego} descreve os objetos entregues ao navegador. Só o vídeo é mídia contínua; todo o resto é pequeno, elástico e estático, o que permite cache no navegador ou numa CDN e não exige QoS especial.
+
+\begin{table}[!htbp]
+\centering
+\caption{Objetos entregues pelo plano de entrega.}
+\label{tab:trafego}
+\small
+\begin{tabularx}{\textwidth}{@{}L{3.3cm}L{3.3cm}Y@{}}
+\toprule
+\textbf{Objeto} & \textbf{Natureza do tráfego} & \textbf{Como é pedido} \\
+\midrule
+Vídeo (\texttt{video.mp4}) & Contínuo, alta taxa de bits & \texttt{GET} com \texttt{Range}: pré-busca durante a reprodução e nova requisição a cada salto \\
+Legenda (\texttt{subs.vtt}) & Elástico, texto & Um \texttt{GET} ao abrir; o player a sincroniza com o relógio do vídeo \\
+Índice de slides (\texttt{slides.json}) & Elástico, texto & Um \texttt{GET} ao abrir; cada item traz o instante e o texto do OCR \\
+Quadros dos slides (\texttt{frames/*.png}) & Elástico, imagens estáticas & Um \texttt{GET} por miniatura exibida \\
+Transcrição e capítulos & Elástico, texto & Um \texttt{GET} ao abrir; base da busca, feita no próprio navegador \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+O visualizador baixa o índice de slides e a transcrição ao abrir a aula, e o player é configurado para buscar, até o usuário dar play, apenas os metadados do vídeo, o que limita a pré-busca, como recomendam Kurose e Ross. Duas consequências merecem destaque. A \textbf{busca roda no cliente}, sobre a transcrição e o texto dos slides já baixados, sem consultas ao servidor. E o \textbf{salto ao trecho} usa exatamente o mecanismo de reposicionamento descrito por Kurose e Ross: uma nova requisição HTTP com intervalo de bytes~\cite[§7.2.2]{kurose2013}. Verificamos que o servidor do Studio responde a essas requisições com \texttt{206 Partial Content}. A IA não muda o protocolo de entrega; ela dá ao usuário a informação para saltar ao ponto certo, em vez de navegar por tentativa e erro.
+
+\subsection{Estágios de IA do plano de conteúdo}
+
+\textbf{Transcrição.} O áudio é decodificado em memória e transcrito pelo faster-whisper com idioma, feixe e VAD fixos e carimbos de tempo por palavra. O dispositivo é escolhido automaticamente (GPU com \texttt{float16} quando disponível, senão CPU com \texttt{int8}). Um filtro remove alucinações conhecidas e repetições. A legenda é montada em blocos de até 42 caracteres por linha, duas linhas e 7~s.
+
+\textbf{Detecção de slides.} O método ingênuo guarda o primeiro quadro após uma mudança de imagem e falha quando o professor revela os tópicos aos poucos: o quadro guardado é o slide incompleto. O detector do FalAI compara \emph{máscaras de tinta} (pixels que diferem do fundo, em 480$\times$270 tons de cinza) entre o quadro atual e o candidato: se a tinta antiga foi mantida e algo foi acrescido, o slide cresceu; se a tinta antiga sumiu, começou outro slide e o candidato anterior, o mais completo, é gravado. Só entram quadros estáveis, o que descarta transições, mão e cursor, e quadros sem fundo liso (o professor em tela cheia) não contam como slide. Quando o slide ocupa só um painel do quadro, o detector o localiza e restringe a ele a análise e o OCR. É a exploração da redundância temporal da Seção~\ref{sec:fundamentacao} num nível semântico.
+
+\textbf{OCR.} Tesseract e EasyOCR têm a mesma interface e o mesmo pré-processamento (tons de cinza, texto escuro sobre fundo claro, ampliação da fonte pequena), e o tempo medido é o mesmo para os dois.
+
+\textbf{Extensões.} A F9 envia a transcrição com tempos a um modelo de linguagem, local por padrão, que devolve um resumo e uma trilha de capítulos; a avaliação é às cegas. A F10 usa o texto do slide visível como contexto do reconhecedor de fala, para acertar siglas e nomes que estão escritos na tela, com controles (sem contexto, placebo e oráculo) e auditoria humana das correções. As duas ilustram a mesma ideia: combinar as mídias da aula (áudio e imagem) melhora o metadado gerado.
+
+\subsection{FalAI Studio: a interface gráfica}
+
+Todo o uso do FalAI é feito pelo \textbf{FalAI Studio}, uma aplicação web local aberta no navegador. Ela própria é uma aplicação cliente-servidor sobre HTTP: um servidor restrito à máquina local (\texttt{127.0.0.1}) serve a interface, o visualizador e os arquivos de mídia, e a página conversa com ele por uma API. As telas são:
+\begin{itemize}
+  \item \textbf{Vídeos:} biblioteca com o estado de cada vídeo (transcrição, slides, OCR, resumo, gabarito); o envio de um vídeo exige informar a licença.
+  \item \textbf{Processar:} escolhe o vídeo, o modelo de STT, o dispositivo, o modo de detecção de slides e, opcionalmente, o contexto dos slides e o resumo; mostra o progresso ao vivo e, ao terminar, o botão \emph{Abrir no visualizador}.
+  \item \textbf{Visualizador:} o player com legenda, abas de tópicos, slides, transcrição e resumo, e a busca.
+  \item \textbf{Gabarito:} escolhe o trecho no vídeo e permite transcrevê-lo ouvindo o áudio, sem mostrar a saída de nenhum modelo.
+  \item \textbf{Experimentos:} monta a matriz (modelos, condições de ruído, repetições), mostra o que falta rodar e executa ou interrompe; a execução é retomável.
+  \item \textbf{Resultados:} gráficos de erro $\times$ SNR e de custo $\times$ qualidade, tabelas com média $\pm$ desvio ($n$), tempo de inferência e hardware, e o botão que gera as tabelas e figuras do relatório.
+  \item \textbf{Erros:} alinhamento gabarito $\times$ saída e classificação de cada trecho de erro por categoria.
+  \item \textbf{A/B:} o mesmo trecho em duas condições (por exemplo, limpo e 0~dB), com a legenda de cada uma, alternando na mesma posição.
+  \item \textbf{Correções:} auditoria, ouvindo o áudio, das trocas feitas pela extensão F10.
+\end{itemize}
+A interface respeita as regras do projeto: números só do \texttt{raw.csv}, gabarito sem exposição à saída dos modelos e confirmação explícita antes de qualquer uso de API paga. As Figuras~\ref{fig:gui-processar} a~\ref{fig:gui-ab}, na Seção~\ref{sec:disciplina}, mostram as telas em uso.
+
+%=============================================================================
+\section{Experimentos e Métricas}\label{sec:experimentos}
+%=============================================================================
+
+A Tabela~\ref{tab:matriz} resume a matriz de experimentos, configurada e executada pela tela Experimentos. Toda exatidão é medida nos trechos com gabarito; os vídeos completos servem para medir tempo.
+
+\begin{table}[!htbp]
+\centering
+\caption{Matriz de experimentos (seis vídeos).}
+\label{tab:matriz}
+\small
+\begin{tabularx}{\textwidth}{@{}L{1.1cm}L{2.6cm}Y L{3.2cm}@{}}
+\toprule
+\textbf{RQ} & \textbf{Experimento} & \textbf{Fatores} & \textbf{Métricas} \\
+\midrule
+RQ1 & STT & 3 modelos $\times$ 4 condições (limpo, 20, 10, 0 dB) $\times$ 3 repetições & WER, CER, tempo, RTF \\
+RQ2 & OCR & 2 motores $\times$ 4 condições (limpo, resolução 0,5, blur 9, JPEG 30) & CER, precisão, recall, tempo \\
+RQ3 & Busca (F6) & 20 a 30 consultas com trechos relevantes marcados & Precision@5, Recall@5, MRR \\
+RQ4 & Entrega (F8) & Streaming segmentado com e sem a IA rodando na mesma máquina & Atraso de início, paralisações, taxa de bits \\
+RQ5 & Resumo (F9) & Modelos de STT $\times$ LLM local ou em nuvem & Nota às cegas, fidelidade, tempo, custo \\
+RQ6--7 & Slide como contexto (F10) & 3 modelos $\times$ 4 condições $\times$ 6 modos de contexto & WER, acerto de termos, falsos positivos, $\Delta$RTF \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+A RQ1 e a RQ2 respondem à pergunta de investigação. A RQ1 põe cada modelo de STT num plano RTF $\times$ WER e mostra como a WER cresce com a queda do SNR. A RQ2 mede quanto o OCR resiste às degradações que o streaming adaptativo e a compressão impõem ao slide. A RQ4 é a que mede diretamente a fronteira entre análise e transporte: usa as métricas de QoE de vídeo apontadas por Tanenbaum et al.~\cite[§6.7.4]{tanenbaum2021} (atraso de início, paralisações e resolução) para verificar se a IA, rodando no mesmo servidor, prejudica a entrega. A RQ5 materializa a decisão de \emph{offloading}~\cite[§19.4]{li2014}: o mesmo resumo feito localmente ou na nuvem, com tempo e custo. Todos os experimentos de uma comparação usam a mesma máquina e o mesmo dispositivo; o código não exige hardware específico (no mínimo 4 núcleos e 8~GB de RAM, GPU opcional) e já rodou num desktop com GPU NVIDIA RTX 3060 e num notebook com Intel i7-1260P sem GPU.
+
+%=============================================================================
+\section{Resultados e Discussão}\label{sec:resultados}
+%=============================================================================
+
+\subsection{Estado da implementação}
+
+A Tabela~\ref{tab:estado} resume o que está pronto. A suíte automatizada tem 153 testes, que não carregam modelos e rodam sem GPU; na última execução, 151 passaram e 2 foram pulados por dependerem de recursos opcionais ausentes na máquina de teste (uma GPU visível e o SDK do backend pago de resumo). O OCR é exercitado com o Tesseract real (idioma português) sobre um slide sintético.
+
+\begin{table}[!htbp]
+\centering
+\caption{Estado das etapas do projeto.}
+\label{tab:estado}
+\small
+\begin{tabularx}{\textwidth}{@{}L{4.4cm}Y@{}}
+\toprule
+\textbf{Etapa} & \textbf{Estado} \\
+\midrule
+Dataset e gabarito & Em andamento: seleção dos vídeos licenciados e transcrição manual dos trechos \\
+Transcrição e legenda (F1) & Pronto e testado de ponta a ponta \\
+Slides e OCR (F2) & Detector de slides pronto; OCR implementado; falta automatizar a matriz da RQ2 \\
+Experimentos e relatório (F3, F4) & Matriz da RQ1 e geração de tabelas e figuras prontas; faltam os dados reais \\
+Visualizador e Studio (F5) & Prontos; falta gravar o vídeo de reserva da demonstração \\
+Busca com métricas (F6), ablação (F7) & Busca no cliente pronta; métricas de busca e ablação pendentes \\
+Entrega segmentada (F8, RQ4) & Não implementada \\
+Resumo por LLM (F9) & Implementado, com avaliação às cegas \\
+Slide como contexto (F10) & Implementado e testado; falta a auditoria humana com dados licenciados \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Resultados quantitativos}
+
+Por decisão de método, nenhum número de qualidade ou de tempo é digitado neste relatório: WER, CER, RTF, precisão, recall e MRR vêm apenas do \texttt{results/raw.csv}, e as figuras abaixo são as geradas pela tela Resultados. Enquanto a campanha de medição sobre o conjunto licenciado não termina, a Figura~\ref{fig:stt} mostra a posição reservada para elas. As execuções feitas até aqui com material de teste local validaram o funcionamento de ponta a ponta, mas esse material não tem licença de uso e, por isso, os seus números não são reportados. Os valores que aparecem nas capturas de tela da Seção~\ref{sec:disciplina} vêm dessa execução de teste, sobre um trecho de 20~s, e servem só para ilustrar a interface.
+
+\begin{figure}[!htbp]
+\centering
+\resultfig{fig1_wer_snr}{.47\textwidth}\hfill
+\resultfig{fig2_rtf_wer}{.47\textwidth}
+\caption{RQ1. Esquerda: robustez ao ruído (WER $\times$ SNR, uma linha por modelo). Direita: trade-off qualidade $\times$ custo (RTF $\times$ WER no áudio limpo).}
+\label{fig:stt}
+\end{figure}
+
+\subsection{Discussão: a IA na rede multimídia}
+
+A teoria permite antecipar a forma dos resultados e o que eles significam para uma rede multimídia; as medições vão confirmar ou refutar.
+
+\textbf{Qualidade $\times$ custo e o lugar da IA.} Modelos maiores do Whisper custam mais por segundo de áudio e devem errar menos, com vantagem crescente sob ruído. A resposta à pergunta de investigação, então, não é ``o maior modelo'', e sim o menor cujo erro atende ao uso. O RTF decide onde a IA cabe na cadeia: para vídeo armazenado, qualquer RTF serve, porque o processamento é offline; para legendar uma transmissão ao vivo, é preciso $\mathrm{RTF}<1$ com folga. Como o modelo trabalha sobre janelas de áudio acumulado, a latência resultante é de segundos: compatível com a tolerância de transmissões ao vivo (até cerca de dez segundos), mas não com a de voz interativa (150 a 400~ms)~\cite[§7.1.3]{kurose2013}. A IA desta geração serve, portanto, às duas primeiras classes de aplicação e não à terceira.
+
+\textbf{Robustez e streaming adaptativo.} Se o OCR perder muito com a redução de resolução, o texto dos slides deve ser extraído no servidor, sobre a versão de maior qualidade, e entregue como metadado, e não reconhecido no cliente sobre a versão que o DASH escolheu naquele momento. Esse é um argumento a favor da arquitetura em dois planos.
+
+\textbf{Custo de rede dos metadados.} Os metadados são texto e imagens estáticas, muito menores que o vídeo, e podem ficar em cache numa CDN. O que se espera é que o acréscimo de tráfego seja desprezível diante do vídeo, enquanto o salto direto ao trecho evita a pré-busca de dados que não seriam assistidos~\cite[§7.2.2]{kurose2013}. Medir essa relação é uma das atividades propostas na Seção~\ref{sec:disciplina}.
+
+\textbf{Ameaças à validade.} (1) Amostra pequena (seis vídeos), que pede cautela e o relato do desvio e do tamanho da amostra; (2) ruído branco sintético, que não reproduz reverberação nem fala de fundo; (3) um locutor por vídeo e sotaque regional; (4) limiares do detector de slides ainda sem calibração no conjunto final; e (5) o RTF, comparável só na mesma máquina e no mesmo dispositivo.
+
+%=============================================================================
+\section{Uso do FalAI na Disciplina}\label{sec:disciplina}
+%=============================================================================
+
+O FalAI serve à disciplina de Redes Multimídia em dois papéis: como \emph{ferramenta} que melhora as aulas gravadas da própria disciplina e como \emph{laboratório} em que os conceitos dos livros-texto aparecem num sistema real, com IA no meio da cadeia de distribuição. Todo o uso descrito abaixo é feito pela interface gráfica, no navegador.\footnote{O Studio é iniciado uma única vez na máquina que fará o processamento; a partir daí, tudo acontece no navegador, em \texttt{http://127.0.0.1:8000}.}
+
+\subsection{Como ferramenta: aulas acessíveis e pesquisáveis}
+
+Cada aula gravada passa pelo FalAI uma única vez e é publicada como uma pasta de arquivos estáticos, que qualquer servidor web ou CDN pode distribuir. Para estudantes e professor, isso oferece:
+\begin{itemize}
+  \item \textbf{acessibilidade:} legenda em português sincronizada, para estudantes surdos e para quem assiste sem som;
+  \item \textbf{busca e salto ao trecho:} o estudante busca ``DASH'' ou ``quantização'' e vai direto à explicação, pela fala ou pelo slide, sem reposicionar às cegas;
+  \item \textbf{navegação por slides:} o painel de slides funciona como storyboard da aula;
+  \item \textbf{capítulos e resumo} (opcional), para quem perdeu a aula;
+  \item \textbf{privacidade e custo:} o processamento é local, sem enviar a voz de professores e alunos a serviços externos.
+\end{itemize}
+
+\subsection{Roteiro de uso pela interface}
+
+\begin{enumerate}[1.]
+  \item \textbf{Vídeos:} enviar a gravação da aula e informar a licença.
+  \item \textbf{Processar:} escolher o vídeo e o modelo de STT (um modelo pequeno para uma prévia rápida, um maior para a versão final), manter o modo \emph{Slide completo} e iniciar. O progresso aparece ao vivo, junto com o RTF obtido (Figura~\ref{fig:gui-processar}).
+  \item \textbf{Abrir no visualizador:} conferir a legenda, o painel de slides, a transcrição e a busca, e clicar num slide para saltar ao instante (Figura~\ref{fig:gui-visualizador}).
+  \item \textbf{Gabarito:} para avaliar, escolher um trecho de 2 a 3 minutos e transcrevê-lo ouvindo (Figura~\ref{fig:gui-gabarito}).
+  \item \textbf{Experimentos:} marcar os modelos, as condições de ruído e as repetições e executar a matriz (Figura~\ref{fig:gui-experimentos}).
+  \item \textbf{Resultados:} ler os gráficos e tabelas e gerar as figuras do relatório (Figura~\ref{fig:gui-resultados}).
+  \item \textbf{Erros} e \textbf{A/B:} classificar os erros e comparar, lado a lado, a legenda no áudio limpo e com ruído (Figuras~\ref{fig:gui-erros} e~\ref{fig:gui-ab}).
+\end{enumerate}
+
+As figuras a seguir mostram esse roteiro executado num notebook sem GPU (o Studio indica \emph{dispositivo: cpu} no canto superior direito), com um vídeo de teste. Os números visíveis nas telas são dessa execução de teste e não são resultados do trabalho (Seção~\ref{sec:resultados}).
+
+\begin{figure}[!htbp]
+\centering
+\tela{studio_processar}{.8\textwidth}\\[4pt]
+\tela{studio_processado}{.8\textwidth}
+\caption{Tela Processar. Em cima, a escolha do vídeo, do modelo de STT, do dispositivo, do modo de detecção de slides e das extensões opcionais, com o comando de linha equivalente, para reprodutibilidade. Embaixo, o mesmo trabalho concluído: etapas marcadas, registro ao vivo com o tempo de inferência e o RTF, e o botão \emph{Abrir no visualizador}.}
+\label{fig:gui-processar}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\tela{visualizador_slides}{\textwidth}\\[4pt]
+\tela{visualizador_transcricao}{.75\textwidth}
+\caption{Visualizador. Em cima, o player com a legenda gerada e o painel de slides detectados, cada um com o instante em que aparece; clicar num slide salta o vídeo para esse instante, e a caixa de busca procura na fala e no texto dos slides. Embaixo, a aba Transcrição, que destaca a fala em reprodução e também serve para navegar.}
+\label{fig:gui-visualizador}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\tela{studio_gabarito}{\textwidth}
+\caption{Tela Gabarito. O trecho é escolhido no vídeo (início e duração) e transcrito à mão, ouvindo o áudio com atalhos de teclado para tocar, pausar e voltar. A tela não mostra a saída de nenhum modelo, para não enviesar o WER. Na captura, um trecho de teste de 20~s; no protocolo, os trechos têm de 2 a 3 minutos.}
+\label{fig:gui-gabarito}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\tela{studio_experimentos}{\textwidth}
+\caption{Tela Experimentos, com a matriz da RQ1: modelos de STT, condições do áudio (limpo, 20, 10 e 0~dB), repetições e dispositivo. O plano mostra quantas combinações faltam rodar, avisa o que está faltando (aqui, o arquivo de trechos com gabarito) e exibe o comando de linha equivalente.}
+\label{fig:gui-experimentos}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\tela{studio_resultados}{.85\textwidth}
+\caption{Tela Resultados: WER $\times$ SNR por modelo, qualidade $\times$ custo (RTF $\times$ WER), tabela com média $\pm$ desvio e tamanho da amostra, tempo de inferência separado da carga do modelo e o hardware que vai para o relatório. Todos os valores vêm do \texttt{results/raw.csv}; os da captura são de uma execução de teste com um único modelo.}
+\label{fig:gui-resultados}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\tela{studio_erros}{\textwidth}
+\caption{Tela Erros: o alinhamento entre o gabarito e a saída do modelo, sobre o texto normalizado pela mesma função do WER, com cada substituição (S), remoção (D) e inserção (I) marcada. Cada trecho de erro pode ser classificado por categoria (nome próprio, sigla, número, ruído etc.) para a análise qualitativa.}
+\label{fig:gui-erros}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\tela{studio_ab}{\textwidth}
+\caption{Tela A/B: o mesmo trecho em duas condições (aqui, áudio limpo e com ruído de 20~dB), com WER e CER de cada uma e a legenda sincronizada. O botão alterna entre A e B na mesma posição do áudio, o que torna a diferença audível na demonstração.}
+\label{fig:gui-ab}
+\end{figure}
+
+\subsection{Como laboratório: conceitos dos livros no FalAI}
+
+A Tabela~\ref{tab:conceitos} liga os conceitos de redes multimídia dos livros-texto ao ponto do FalAI em que eles aparecem.
+
+\begin{table}[!htbp]
+\centering
+\caption{Conceitos de redes multimídia e onde aparecem no FalAI.}
+\label{tab:conceitos}
+\small
+\begin{tabularx}{\textwidth}{@{}L{5.4cm}Y@{}}
+\toprule
+\textbf{Conceito (referência)} & \textbf{No FalAI} \\
+\midrule
+Classes de aplicação multimídia~\cite{kurose2013} & Aplicação de vídeo armazenado; discussão de quando a IA serviria ao vivo ou à voz interativa \\
+Tráfego elástico e inelástico~\cite{stallings2014} & Vídeo contínuo $\times$ metadados de texto e imagem \\
+Amostragem, quantização e PCM~\cite{kurose2013} & Áudio convertido para PCM de 16 bits a 16 kHz antes do STT \\
+Redundância temporal e quadros I/P/B~\cite{tanenbaum2021} & Um quadro completo por slide, em vez de um por segundo \\
+Streaming HTTP e intervalo de bytes~\cite{kurose2013} & Salto ao trecho por \texttt{GET} com \texttt{Range} (resposta 206) \\
+DASH e versões de menor resolução~\cite{kurose2013,li2014} & Degradação de resolução do slide e efeito no OCR \\
+Compressão com perdas~\cite{li2014} & Degradação JPEG e efeito no OCR \\
+CDN e cache~\cite{kurose2013} & Saída como arquivos estáticos cacheáveis \\
+Sincronização de mídias~\cite{rao2006} & Legenda WebVTT e slides presos ao relógio do vídeo \\
+Metadados e MPEG-7~\cite{havaldar2010,li2014} & Transcrição, texto dos slides e storyboard gerados por IA \\
+Adaptação cross-modal (UMA)~\cite{rao2006} & Vídeo $\to$ quadros-chave; fala $\to$ texto \\
+Offloading de computação~\cite{li2014} & IA local por padrão; LLM em nuvem opcional, com custo medido \\
+QoS e QoE~\cite{tanenbaum2021} & RTF como restrição de tempo; experimento de entrega (RQ4) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Atividades sugeridas para a turma}
+
+Todas as atividades abaixo usam só o Studio e o navegador (incluindo as ferramentas de desenvolvedor, aba Rede):
+\begin{enumerate}[(a)]
+  \item \textbf{Reposicionamento por intervalo de bytes.} Abrir uma aula no visualizador com a aba Rede aberta, clicar num slide distante e observar a nova requisição do vídeo com o cabeçalho \texttt{Range} e a resposta \texttt{206}. Relacionar com o desperdício de dados pré-buscados descrito por Kurose e Ross.
+  \item \textbf{Peso dos metadados.} Na mesma aba, comparar o volume transferido do vídeo com o da legenda, do índice de slides e das miniaturas, e discutir tráfego contínuo $\times$ elástico.
+  \item \textbf{Rede lenta e QoE.} Limitar a velocidade da conexão nas ferramentas do navegador e observar o atraso de início e as paralisações; verificar que a legenda e a busca continuam disponíveis, por serem baixadas no início.
+  \item \textbf{Ruído e inteligibilidade.} Rodar a matriz com 20, 10 e 0~dB na tela Experimentos e comparar, na tela A/B, a legenda no áudio limpo e com ruído; ler a curva WER $\times$ SNR na tela Resultados.
+  \item \textbf{Onde rodar a IA.} Processar a mesma aula em CPU e em GPU (se houver) e comparar o RTF mostrado na tela Processar; discutir se cada caso permitiria legenda ao vivo e quando valeria fazer offloading.
+  \item \textbf{Análise de erros.} Classificar os erros de um trecho na tela Erros e discutir por que siglas e nomes próprios são os mais difíceis.
+\end{enumerate}
+
+\subsection{Cuidados}
+
+Só processar vídeos próprios ou com licença, com autorização de imagem e voz de quem aparece. Ao medir erro, a referência deve ser transcrita por pessoas, nunca pelo modelo avaliado. E a legenda automática não substitui revisão: em material oficial, nomes, siglas e números devem ser conferidos.
+
+%=============================================================================
+\section{Conclusão e Trabalhos Futuros}\label{sec:conclusao}
+%=============================================================================
+
+O FalAI mostra um papel concreto da inteligência artificial nas redes multimídia: não no transporte dos bits, mas na transformação do conteúdo antes da entrega. Numa aplicação de vídeo armazenado, a IA executa offline, no lado do provedor, uma adaptação cross-modal que gera metadados leves, sincronizados e pesquisáveis; o plano de entrega continua sendo streaming por HTTP, com cache e reposicionamento por intervalo de bytes, sem inferência no caminho. O resultado é uma aula acessível e navegável, e um sistema em que os conceitos dos livros-texto (classes de aplicação, PCM, redundância temporal, streaming HTTP, DASH, CDN, sincronização, metadados, offloading, QoS e QoE) aparecem lado a lado com a IA, operados por uma interface gráfica.
+
+Os próximos passos são concluir o conjunto de seis vídeos licenciados e os gabaritos, rodar as matrizes da RQ1 e da RQ2 numa única máquina e incluir os resultados e a análise de erros. Como trabalhos futuros ficam a entrega segmentada com e sem a IA rodando em paralelo (F8), que mediria o impacto do processamento na QoE; a legenda ao vivo, que exige reconhecimento incremental; a publicação dos metadados num esquema padronizado como o MPEG-7; a busca multimodal com CLIP; e o uso de ruído real de sala.
+
+\bibliographystyle{sbc}
+\bibliography{Referencias/referencias}
+
+\end{document}

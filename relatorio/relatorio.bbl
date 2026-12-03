@@ -1,0 +1,122 @@
+\begin{thebibliography}{}
+
+\bibitem[Havaldar e Medioni 2010]{havaldar2010}
+Havaldar, P. e Medioni, G. (2010).
+\newblock {\em Multimedia Systems: Algorithms, Standards, and Industry
+  Practices}.
+\newblock Course Technology, Cengage Learning.
+
+\bibitem[{ITU-T} 2017]{itup10}
+{ITU-T} (2017).
+\newblock Recommendation {P}.10/{G}.100: Vocabulary for performance, quality of
+  service and quality of experience.
+\newblock International Telecommunication Union.
+
+\bibitem[{JaidedAI} 2026]{easyocr}
+{JaidedAI} (2026).
+\newblock {EasyOCR}: Ready-to-use {OCR} with 80+ supported languages.
+\newblock \url{https://github.com/JaidedAI/EasyOCR}.
+
+\bibitem[Kurose e Ross 2013]{kurose2013}
+Kurose, J.~F. e Ross, K.~W. (2013).
+\newblock {\em Redes de Computadores e a Internet: uma abordagem top-down}.
+\newblock Pearson Education do Brasil, São Paulo, 6 edition.
+
+\bibitem[Li et~al. 2014]{li2014}
+Li, Z.-N., Drew, M.~S., e Liu, J. (2014).
+\newblock {\em Fundamentals of Multimedia}.
+\newblock Springer, Cham, 2 edition.
+
+\bibitem[Manning et~al. 2008]{manning2008}
+Manning, C.~D., Raghavan, P., e Sch{\"u}tze, H. (2008).
+\newblock {\em Introduction to Information Retrieval}.
+\newblock Cambridge University Press.
+
+\bibitem[Miranda et~al. 2026]{falai}
+Miranda, R. D. M.~d., Miranda, S. L.~S., e Moreira, L. G.~S. (2026).
+\newblock {FalAI}: código-fonte do projeto.
+\newblock \url{https://github.com/luiz2801/FalAI}.
+
+\bibitem[Morris et~al. 2004]{morris2004}
+Morris, A.~C., Maier, V., e Green, P. (2004).
+\newblock From {WER} and {RIL} to {MER} and {WIL}: Improved evaluation measures
+  for connected speech recognition.
+\newblock In {\em Proceedings of Interspeech 2004}.
+
+\bibitem[{Ollama} 2026]{ollama}
+{Ollama} (2026).
+\newblock Ollama: run large language models locally.
+\newblock \url{https://ollama.com}.
+
+\bibitem[{OpenNMT} 2026]{ctranslate2}
+{OpenNMT} (2026).
+\newblock {CTranslate2}: Fast inference engine for transformer models.
+\newblock \url{https://github.com/OpenNMT/CTranslate2}.
+
+\bibitem[{Qwen Team} 2024]{qwen25}
+{Qwen Team} (2024).
+\newblock Qwen2.5 technical report.
+\newblock arXiv:2412.15115.
+
+\bibitem[Radford et~al. 2021]{radford2021clip}
+Radford, A., Kim, J.~W., Hallacy, C., et~al. (2021).
+\newblock Learning transferable visual models from natural language
+  supervision.
+\newblock In {\em Proceedings of the 38th International Conference on Machine
+  Learning (ICML)}.
+
+\bibitem[Radford et~al. 2022]{radford2022}
+Radford, A., Kim, J.~W., Xu, T., Brockman, G., McLeavey, C., e Sutskever, I.
+  (2022).
+\newblock Robust speech recognition via large-scale weak supervision.
+\newblock arXiv:2212.04356.
+
+\bibitem[Rao et~al. 2006]{rao2006}
+Rao, K.~R., Bojkovic, Z.~S., e Milovanovic, D.~A. (2006).
+\newblock {\em Introduction to Multimedia Communications: Applications,
+  Middleware, Networking}.
+\newblock John Wiley \& Sons, Hoboken.
+
+\bibitem[{Silero Team} 2026]{silerovad}
+{Silero Team} (2026).
+\newblock Silero {VAD}: pre-trained enterprise-grade voice activity detector.
+\newblock \url{https://github.com/snakers4/silero-vad}.
+
+\bibitem[Smith 2007]{smith2007}
+Smith, R. (2007).
+\newblock An overview of the {Tesseract} {OCR} engine.
+\newblock In {\em Ninth International Conference on Document Analysis and
+  Recognition (ICDAR)}, pages 629--633.
+
+\bibitem[Stallings 2014]{stallings2014}
+Stallings, W. (2014).
+\newblock {\em Data and Computer Communications}.
+\newblock Pearson, 10 edition.
+
+\bibitem[{SYSTRAN} 2026]{fasterwhisper}
+{SYSTRAN} (2026).
+\newblock faster-whisper: Faster whisper transcription with {CTranslate2}.
+\newblock \url{https://github.com/SYSTRAN/faster-whisper}, versão 1.2.1.
+
+\bibitem[Tanenbaum et~al. 2021]{tanenbaum2021}
+Tanenbaum, A.~S., Feamster, N., e Wetherall, D. (2021).
+\newblock {\em Redes de Computadores}.
+\newblock Pearson; Bookman, São Paulo; Porto Alegre, 6 edition.
+
+\bibitem[{Tesseract OCR} 2026]{tesseract}
+{Tesseract OCR} (2026).
+\newblock Tesseract open source {OCR} engine.
+\newblock \url{https://github.com/tesseract-ocr/tesseract}.
+
+\bibitem[Vaswani et~al. 2017]{vaswani2017}
+Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A.~N.,
+  Kaiser, {\L}., e Polosukhin, I. (2017).
+\newblock Attention is all you need.
+\newblock In {\em Advances in Neural Information Processing Systems 30 (NIPS)}.
+
+\bibitem[{W3C} 2019]{webvtt}
+{W3C} (2019).
+\newblock {WebVTT}: The web video text tracks format.
+\newblock W3C Candidate Recommendation, \url{https://www.w3.org/TR/webvtt1/}.
+
+\end{thebibliography}
