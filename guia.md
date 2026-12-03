@@ -112,7 +112,7 @@ pipeline.py: aulaNN.mp4 ──► transcrição + keyframes (+ resumo) ──►
 
 | Situação | Caminho |
 |---|---|
-| Tem `uv` e FFmpeg (ou pode instalar) | Sem contêiner: `uv sync` (README, "Instalação") |
+| Tem `uv` e FFmpeg (ou pode instalar) | Sem contêiner: `uv sync` (README, seção 3.1) |
 | Não quer mexer no sistema, ou o SO é outro | Contêiner em CPU (3.2) |
 | Tem GPU NVIDIA | Sem contêiner com CUDA 12 no host, ou contêiner com `docker-compose.gpu.yml` |
 | Sem GPU e sem instalar nada local | Colab ou servidor: clone, `uv sync` e só a linha de comando |
@@ -138,7 +138,7 @@ pipeline.py: aulaNN.mp4 ──► transcrição + keyframes (+ resumo) ──►
 4. O WER pode diferir na terceira casa decimal entre `cpu/int8` e `cuda/float16`; trate como parte do ambiente, não como erro.
 5. Confirme o que o `auto` escolheu: `uv run python -c "import sys; sys.path.insert(0,'src'); import stt; print(stt.resolve_device('auto'))"`.
 
-Comandos de sistema (FFmpeg, Tesseract `por`, Docker, NVIDIA Container Toolkit) por distribuição: README, seções "Instalação". O usuário os executa (CLAUDE.md, regra 7).
+Comandos de sistema (FFmpeg, Tesseract `por`, Docker, NVIDIA Container Toolkit) por distribuição: README, seção 3. O usuário os executa (CLAUDE.md, regra 7).
 
 ### Tabela de comandos
 
@@ -310,7 +310,7 @@ docker compose run --rm -v "$PWD/Financial Acumen for Non-Financial Managers:/vi
 docker compose run --rm pipeline bash        # shell dentro do contêiner
 ```
 
-O `docker-compose.yml` **não reserva GPU**: roda em CPU em qualquer máquina. Para usar uma GPU NVIDIA (exige o NVIDIA Container Toolkit no host, README, "Em contêiner"), some o override:
+O `docker-compose.yml` **não reserva GPU**: roda em CPU em qualquer máquina. Para usar uma GPU NVIDIA (exige o NVIDIA Container Toolkit no host, README, seção 3.2), some o override:
 
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.gpu.yml run --rm pipeline python src/pipeline.py data/raw/aula01.mp4 --model small --device cuda
@@ -342,7 +342,7 @@ O `web/` também precisa ser montado, porque o pipeline grava a demo em `web/dat
 
 ### 3.3 Como rodar o F10 (o slide como contexto)
 
-Plano e justificativa: [docs/plano_contexto_cruzado.md](docs/plano_contexto_cruzado.md). Pré-requisitos: o **Tesseract com o idioma `por`** (comando de sistema por distribuição no README, "Instalação"; o usuário executa) e, opcionalmente, uma GPU NVIDIA com CUDA 12 para ganhar velocidade (sem ela, ou sem cuBLAS, o `auto` cai para CPU/`int8`; ver 3.0).
+Plano e justificativa: [docs/plano_contexto_cruzado.md](docs/plano_contexto_cruzado.md). Pré-requisitos: o **Tesseract com o idioma `por`** (comando de sistema por distribuição no README, seção 3.1; o usuário executa) e, opcionalmente, uma GPU NVIDIA com CUDA 12 para ganhar velocidade (sem ela, ou sem cuBLAS, o `auto` cai para CPU/`int8`; ver 3.0).
 
 **1. Glossário de cada vídeo** (slides com painel, OCR e glossário):
 
@@ -611,7 +611,7 @@ Preserva a pontuação. Cada troca vai para o registro: `{"t", "antes", "depois"
 
 ## 5. Contratos de dados
 
-**5.1 Gabarito de fala** `data/gt/<video>.stt.txt`: texto puro, transcrito à mão do zero, nas regras de normalização do README.
+**5.1 Gabarito de fala** `data/gt/<video>.stt.txt`: texto puro, transcrito à mão do zero, nas regras de transcrição do README (seção 8.3).
 
 **5.2 Gabarito de slides** `data/gt/<video>.slides.json`: lista `[{"t": 125.0, "texto": "..."}]`, `t` em segundos. Use `texto`, a mesma chave da saída (docs/decisoes.md).
 
