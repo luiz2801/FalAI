@@ -160,9 +160,9 @@
       <input id="file" type="file" accept="video/*,.mkv" hidden></div>
     <form id="upform" class="panel" hidden style="margin-top:.8rem">
       <h2 id="upname"></h2>
-      <label>Licença / origem do vídeo (obrigatória)
-        <input type="text" id="license" placeholder="ex.: gravação própria, com autorização; CC BY 4.0, https://…" required></label>
-      <p class="meta">Sem licença anotada o vídeo não entra no projeto (CLAUDE.md, regra 4). Fica em <code>data/raw/licenses.json</code>; copie também para a tabela do README.</p>
+      <label>Licença / origem do vídeo (opcional)
+        <input type="text" id="license" placeholder="ex.: gravação própria, com autorização; CC BY 4.0, https://…"></label>
+      <p class="meta">Se informada, fica em <code>data/raw/licenses.json</code>.</p>
       <div class="actions">
         <button class="btn primary" id="upgo" type="submit">Enviar</button>
         <button class="btn" id="upcancel" type="button">Cancelar</button>
@@ -465,7 +465,7 @@ loaders.lib = async () => {
       <div class="thumb" style="${v.thumb ? `background-image:url('${esc(v.thumb)}')` : ""}">${v.thumb ? "" : "sem slides"}</div>
       <div class="body">
         <h3>${esc(v.file)}</h3>
-        <div class="meta">${v.size_mb} MB · ${v.license ? esc(v.license) : '<span class="err">sem licença anotada</span>'}</div>
+        <div class="meta">${v.size_mb} MB · ${v.license ? esc(v.license) : "sem licença anotada"}</div>
         <div class="badges">
           <span class="b ${v.status.stt ? "on" : ""}">STT</span><span class="b ${v.status.slides ? "on" : ""}">Slides</span>
           <span class="b ${v.status.ocr ? "on" : ""}" title="${v.status.ocr ? "texto dos slides lido pelo OCR" : "rode o pipeline com --ocr ou --context (precisa do Tesseract)"}">OCR</span><span class="b ${v.status.summary ? "on" : ""}">Resumo</span>

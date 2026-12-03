@@ -65,13 +65,14 @@ def test_library_lists_videos(client):
     assert [x["file"] for x in v] == ["aula01.mp4"] and v[0]["license"] is None
 
 
-def test_upload_requires_license_and_known_format(client):
+def test_upload_license_optional_and_known_format(client):
     f = {"file": ("nova.mp4", b"abc")}
-    assert client.post("/api/videos", files=f, data={"license": "  "}).status_code == 400
+    assert client.post("/api/videos", files={"file": ("sem.mp4", b"abc")}).status_code == 200  # sem licença
     assert client.post("/api/videos", files={"file": ("a.exe", b"abc")}, data={"license": "x"}).status_code == 400
     assert client.post("/api/videos", files=f, data={"license": "CC BY 4.0"}).status_code == 200
     assert client.post("/api/videos", files=f, data={"license": "CC BY 4.0"}).status_code == 409
-    assert {x["file"]: x["license"] for x in client.get("/api/videos").json()}["nova.mp4"] == "CC BY 4.0"
+    lic = {x["file"]: x["license"] for x in client.get("/api/videos").json()}
+    assert lic["nova.mp4"] == "CC BY 4.0" and lic["sem.mp4"] is None
 
 
 def test_job_validation(client):

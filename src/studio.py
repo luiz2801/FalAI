@@ -45,7 +45,7 @@ RAW, DERIVED, GT = ROOT / "data" / "raw", ROOT / "data" / "derived", ROOT / "dat
 WEB, RESULTS = ROOT / "web", ROOT / "results"
 RAW_CSV = RESULTS / "raw.csv"
 ERRORS_CSV = RESULTS / "erros.csv"
-LICENSES = RAW / "licenses.json"  # regra 4: licença anotada por vídeo (data/raw fica fora do git)
+LICENSES = RAW / "licenses.json"  # licença/origem por vídeo, opcional (data/raw fica fora do git)
 EXTS = {".mp4", ".mkv", ".webm", ".mov"}  # as mesmas de run_experiments.VIDEO_EXT
 MAX_UPLOAD = 4 * 1024**3
 CONDITIONS = ["limpo", "snr20", "snr10", "snr0"]  # run_experiments.CONDITIONS (teste confere)
@@ -362,12 +362,10 @@ def videos() -> list[dict]:
 
 
 @app.post("/api/videos")
-async def upload(file: UploadFile = File(...), license: str = Form(...)) -> dict:  # noqa: B008
+async def upload(file: UploadFile = File(...), license: str = Form("")) -> dict:  # noqa: B008
     name = _safe_name(file.filename or "video.mp4")
     if Path(name).suffix not in EXTS:
         raise HTTPException(400, f"formato não suportado: {Path(name).suffix}")
-    if not license.strip():
-        raise HTTPException(400, "informe a licença/origem do vídeo (regra de dados do projeto)")
     RAW.mkdir(parents=True, exist_ok=True)
     dest = RAW / name
     if dest.exists():
@@ -383,9 +381,10 @@ async def upload(file: UploadFile = File(...), license: str = Form(...)) -> dict
     except BaseException:
         dest.unlink(missing_ok=True)
         raise
-    lic = _read_licenses()
-    lic[name] = license.strip()
-    LICENSES.write_text(json.dumps(lic, ensure_ascii=False, indent=2), encoding="utf-8")
+    if license.strip():  # opcional: só registra quando informada
+        lic = _read_licenses()
+        lic[name] = license.strip()
+        LICENSES.write_text(json.dumps(lic, ensure_ascii=False, indent=2), encoding="utf-8")
     return {"file": name}
 
 
