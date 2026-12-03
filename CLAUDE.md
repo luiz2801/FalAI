@@ -27,16 +27,15 @@
 1. **Trabalhe por etapa** (seção 10). Cada etapa tem critério de pronto. Não avance com testes falhando.
 2. **Nunca invente resultado.** WER, CER, RTF, precisão, recall e MRR vêm só de `results/raw.csv`, gerado por script. Não digite número no artigo nem nos slides.
 3. **Gabarito é humano.** Não gere a transcrição de referência com um modelo e não use a saída de um modelo como gabarito para depois corrigi-la: isso enviesa o WER a favor desse modelo. A única exceção é o texto extraído do PDF/PPTX original da aula (`pdftotext`), com a origem registrada.
-4. **Dados e direitos.** Não baixe nem use vídeo sem licença anotada (N4). Se gravar pessoas, tenha autorização de imagem e voz. Não copie para o projeto dados pessoais de alunos (a lista de alunos e as notas ficam na pasta da disciplina, fora do projeto).
-5. **Medição de tempo** segue a seção 6 (aquecimento, consumir o gerador, cronometrar só a inferência, 3 repetições, mesmos parâmetros em todos os modelos).
-6. **Reprodutibilidade.** Seed fixa, versões de bibliotecas fixadas no `pyproject.toml` e a mesma configuração de hardware em todos os experimentos. O hardware vai no artigo.
-7. **Pergunte antes** quando a escolha mudar um número, um arquivo de saída, a pergunta de pesquisa ou o escopo (normalização do texto, limiar de keyframe, modelo escolhido, formato de um contrato). Quando a escolha não mudar a saída (organização interna, refatoração com testes idênticos), decida e diga no resumo o que foi feito.
-8. **Não instale pacotes de sistema** (`pacman`, `apt`, `sudo`). Diga ao usuário o comando e espere. Pacotes Python entram pelo `uv`.
-9. **Idioma.** Texto, documentação e artigo em PT-BR, com acentos. Identificadores de código em inglês, como nos exemplos do guia de implementação. `[PREMISSA]`
-10. **Atualize o `guia.md` na mesma entrega** de qualquer mudança de módulo, contrato, parâmetro, formato de arquivo ou comando.
-11. **Resultado de IA não substitui análise.** Ao reportar métricas, leia uma amostra dos erros e classifique-os (nomes próprios, siglas, números, sotaque, ruído). O enunciado exige isso (regra 15).
-12. **Modelos locais por padrão.** Não chame API paga sem confirmação (seção 3, decisão 11).
-13. **Economia de contexto.** Para uma tarefa pontual, leia só a seção do `guia.md` do módulo em foco, não o documento inteiro.
+4. **Medição de tempo** segue a seção 6 (aquecimento, consumir o gerador, cronometrar só a inferência, 3 repetições, mesmos parâmetros em todos os modelos).
+5. **Reprodutibilidade.** Seed fixa, versões de bibliotecas fixadas no `pyproject.toml` e a mesma configuração de hardware em todos os experimentos. O hardware vai no artigo.
+6. **Pergunte antes** quando a escolha mudar um número, um arquivo de saída, a pergunta de pesquisa ou o escopo (normalização do texto, limiar de keyframe, modelo escolhido, formato de um contrato). Quando a escolha não mudar a saída (organização interna, refatoração com testes idênticos), decida e diga no resumo o que foi feito.
+7. **Não instale pacotes de sistema** (`pacman`, `apt`, `sudo`). Diga ao usuário o comando e espere. Pacotes Python entram pelo `uv`.
+8. **Idioma.** Texto, documentação e artigo em PT-BR, com acentos. Identificadores de código em inglês, como nos exemplos do guia de implementação. `[PREMISSA]`
+9. **Atualize o `guia.md` na mesma entrega** de qualquer mudança de módulo, contrato, parâmetro, formato de arquivo ou comando.
+10. **Resultado de IA não substitui análise.** Ao reportar métricas, leia uma amostra dos erros e classifique-os (nomes próprios, siglas, números, sotaque, ruído). O enunciado exige isso (regra 15).
+11. **Modelos locais por padrão.** Não chame API paga sem confirmação (seção 3, decisão 11).
+12. **Economia de contexto.** Para uma tarefa pontual, leia só a seção do `guia.md` do módulo em foco, não o documento inteiro.
 
 ---
 

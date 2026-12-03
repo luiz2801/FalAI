@@ -33,7 +33,7 @@ def cer(ref: str, hyp: str) -> float:
 
 
 def wer_detail(ref: str, hyp: str) -> dict:
-    """WER com substituições, remoções e inserções (para a análise de erros, regra 11)."""
+    """WER com substituições, remoções e inserções (para a análise de erros, regra 10)."""
     out = jiwer.process_words(_checar_ref(ref), norm(hyp))
     return {"wer": out.wer, "substitutions": out.substitutions, "deletions": out.deletions,
             "insertions": out.insertions, "ref_words": sum(len(r) for r in out.references)}
@@ -41,7 +41,7 @@ def wer_detail(ref: str, hyp: str) -> dict:
 
 def align(ref: str, hyp: str) -> list[dict]:
     """Alinhamento palavra a palavra (o mesmo do WER) em trechos `equal`, `substitute`, `delete` e
-    `insert`, cada um com as palavras normalizadas de `ref` e `hyp`. Base da análise de erros (regra 11)."""
+    `insert`, cada um com as palavras normalizadas de `ref` e `hyp`. Base da análise de erros (regra 10)."""
     out = jiwer.process_words(_checar_ref(ref), norm(hyp))
     r, h = out.references[0], out.hypotheses[0]
     return [{"op": c.type, "ref": r[c.ref_start_idx:c.ref_end_idx], "hyp": h[c.hyp_start_idx:c.hyp_end_idx]}

@@ -262,7 +262,7 @@ depois do `ocr.py` (etapa 3), num worker separado, no `slide_commit`.
 
 ### 4.6 Emulação de rede: `netem.py`
 
-`tc netem` exige root (regra 8: o usuário roda, se quiser) e afeta todo o `lo`. O plano usa um **proxy
+`tc netem` exige root (regra 7: o usuário roda, se quiser) e afeta todo o `lo`. O plano usa um **proxy
 reverso em espaço de usuário** entre o servidor e o player:
 
 - **Banda** por *token bucket* global (um único enlace gargalo, como o acesso doméstico), com a taxa
@@ -366,7 +366,7 @@ Depende do `ocr.py` e do gabarito de slides.
 
 ## 7. Contratos propostos
 
-> Mudança de contrato: precisa de aprovação (CLAUDE.md, regra 7) e entra no `guia.md`, seção 5, na mesma
+> Mudança de contrato: precisa de aprovação (CLAUDE.md, regra 6) e entra no `guia.md`, seção 5, na mesma
 > entrega. Versão *minor* do guia: as linhas antigas do `raw.csv` continuam válidas.
 
 **7.1 `results/raw.csv`.** Mesmas colunas. Segue a convenção que já existe (`tempo_llm`, `carga_modelo`):

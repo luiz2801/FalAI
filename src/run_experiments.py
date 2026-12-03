@@ -156,7 +156,7 @@ def run_stt(a) -> None:
                     if acc is not None:
                         linhas.append(row(video, "stt", rotulo, cond, rep, "acerto_termos", acc, tempo, dur))
                 append_rows(linhas)
-                if rep == 1:  # hipótese guardada para a análise de erros (regra 11)
+                if rep == 1:  # hipótese guardada para a análise de erros (regra 10)
                     stt.save_outputs(segs, DERIVED / video / "stt", f"{video}.{rotulo}.{cond}",
                                      {"time_s": tempo, "duration_s": dur, "removed": stt.transcribe.last_removed})
             print(f"[{time.strftime('%H:%M:%S')}] {rotulo:8} {video} {cond:12} "
@@ -258,7 +258,7 @@ def run_context(a) -> None:
                           for nome, valor in context_metrics(ref, hyp, termos, no_slide, fora, base[(video, cond)],
                                                              r["segs"])]
                 append_rows(linhas)
-                if rep == 1:  # hipótese e correções guardadas para a análise de erros e a auditoria (regra 11)
+                if rep == 1:  # hipótese e correções guardadas para a análise de erros e a auditoria (regra 10)
                     stem = f"{video}.{rotulo}.{cond}@{modo}"
                     stt.save_outputs(r["segs"], DERIVED / video / "stt", stem,
                                      {"time_s": r["tempo_s"], "duration_s": dur, "calls": r["n_calls"],
@@ -279,7 +279,7 @@ def run_summaries(a) -> None:
     if motivo := backend_status(a.backend, a.llm_model):
         sys.exit(f"Backend {a.backend} indisponível: {motivo}.")
     if a.backend == "claude" and not a.confirm_paid:
-        sys.exit("O backend claude é pago: rode de novo com --confirm-paid (CLAUDE.md, regra 12).")
+        sys.exit("O backend claude é pago: rode de novo com --confirm-paid (CLAUDE.md, regra 11).")
     videos = sorted(p for p in RAW.iterdir() if p.suffix.lower() in VIDEO_EXT) if RAW.exists() else []
     feitos = set() if a.redo else done_keys()
     llm = f"{a.backend}:{a.llm_model or 'padrao'}"

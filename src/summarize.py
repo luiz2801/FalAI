@@ -3,7 +3,7 @@
 Dois backends, mesma interface (CLAUDE.md, decisão 11):
   - "ollama" (padrão): LLM local, gratuito e offline. Requer o Ollama rodando
     (ollama serve) e o modelo baixado (ollama pull <modelo>).
-  - "claude": API da Anthropic, paga. Só com confirmação (regra 12) e com o custo como métrica.
+  - "claude": API da Anthropic, paga. Só com confirmação (regra 11) e com o custo como métrica.
     Requer `uv sync --extra llm` e ANTHROPIC_API_KEY.
 
 Uso:

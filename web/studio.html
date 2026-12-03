@@ -275,7 +275,7 @@
       <label>Mostrar <select id="c-filter"><option value="pendentes">só as sem marcação</option><option value="todas">todas</option></select></label>
       <span class="meta" id="c-stat"></span>
     </div>
-    <p class="note">Cada troca feita pelo <code>context_fix</code> (condição <code>L+F</code>) vira uma pergunta: <b>ouvindo o áudio</b>, o termo do slide é o que foi dito? Marque <b>certa</b>, <b>errada</b> ou <b>não sei</b>. A precisão (certas ÷ certas + erradas) é a métrica <code>precisao_correcoes</code>; não vale “achar que está certo” sem ouvir (CLAUDE.md, regra 11). Teclas: 1 certa · 2 errada · 3 não sei · ←/→ navega · R ouve o trecho.</p>
+    <p class="note">Cada troca feita pelo <code>context_fix</code> (condição <code>L+F</code>) vira uma pergunta: <b>ouvindo o áudio</b>, o termo do slide é o que foi dito? Marque <b>certa</b>, <b>errada</b> ou <b>não sei</b>. A precisão (certas ÷ certas + erradas) é a métrica <code>precisao_correcoes</code>; não vale “achar que está certo” sem ouvir (CLAUDE.md, regra 10). Teclas: 1 certa · 2 errada · 3 não sei · ←/→ navega · R ouve o trecho.</p>
     <p class="meta" id="c-empty" hidden>Nenhuma correção ainda. Elas são gravadas pela condição <code>L+F</code> da tela <a href="#exp">Experimentos</a> e por <code>pipeline.py --context L+F</code>.</p>
     <div class="panel" id="c-card" hidden></div>
     <div class="panel"><h2>Levar as marcações para o raw.csv</h2>
@@ -648,7 +648,7 @@ async function loadPlan() {
       ${resumo ? ` · LLM: ${esc(pl.conditions[0])}` : ` · condições: ${pl.conditions.map(esc).join(", ")}`}
       ${pl.without_glossary && pl.without_glossary.length ? ` · sem glossário (pulados): ${pl.without_glossary.map(esc).join(", ")}` : ""}</p>
     ${pl.problems.map((m) => `<p class="warn">${esc(m)}</p>`).join("")}
-    <p class="note">Use o mesmo dispositivo e o mesmo hardware em todos os experimentos (CLAUDE.md, regra 6). Interromper é seguro: ao rodar de novo, o que já está no raw.csv é pulado.</p>
+    <p class="note">Use o mesmo dispositivo e o mesmo hardware em todos os experimentos (CLAUDE.md, regra 5). Interromper é seguro: ao rodar de novo, o que já está no raw.csv é pulado.</p>
     <pre>${esc(pl.cmd)}</pre>
     <div class="actions" style="margin-top:.6rem"><button class="btn primary" id="x-go" ${pl.pending && pl.videos.length ? "" : "disabled"}>Rodar ${pl.pending} ${unidade}</button><span class="err" id="x-err"></span></div>`;
   $("#x-go").onclick = async () => {
@@ -841,7 +841,7 @@ function renderResults() {
   }
   // hardware
   const h = d.hardware;
-  $("#hw").innerHTML = h ? `${esc(h.cpu)} · ${h.threads} threads · ${h.ram_gb} GB RAM · ${h.gpus_cuda} GPU CUDA<br>${esc(h.os)} · Python ${esc(h.python)}<br><span>Vai para o artigo (regra 6).</span>`
+  $("#hw").innerHTML = h ? `${esc(h.cpu)} · ${h.threads} threads · ${h.ram_gb} GB RAM · ${h.gpus_cuda} GPU CUDA<br>${esc(h.os)} · Python ${esc(h.python)}<br><span>Vai para o artigo (regra 5).</span>`
     : "Ainda não registrado (run_experiments.py grava results/hardware.json).";
 }
 function renderFigs() {

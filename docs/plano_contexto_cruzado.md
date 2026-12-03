@@ -214,7 +214,7 @@ marcadores de lista ("•" vira "e" ou "o" no OCR) antes do glossário.
 - **Re-decodificação seletiva (R):** uma passada base e reprocessamento só das janelas com palavra de
   `p < τ` e glossário disponível. É a alternativa barata, se o ΔRTF do L pesar.
 - **Parâmetros fixos iguais** aos do projeto: `language`, `beam_size`, `vad_filter`,
-  `condition_on_previous_text=False`, `word_timestamps=True` (regra 5).
+  `condition_on_previous_text=False`, `word_timestamps=True` (regra 4).
 - **Vazamento do prompt:** o Whisper às vezes repete o glossário em silêncio. `clean_segments` ganha a
   regra "segmento só com termos do glossário" (`reason="vazamento"`). Muda o WER: decisão C5.
 
@@ -307,13 +307,13 @@ repetição de WER e 3 só de tempo no melhor (96 configurações).
   ligado/desligado; `initial_prompt` × `hotwords`; **OCR degradado** com as condições da RQ2 (RQ8).
 - **Estatística:** bootstrap pareado sobre **ocorrências de termos e trechos** (há muito mais ocorrências do
   que vídeos). IC, n sempre visível, nenhum "p < 0,05" tratado como prova. 6 trechos não permitem generalizar.
-- **Mesma máquina e mesmo dispositivo** em todas as execuções (regra 6). O hardware vai no artigo.
+- **Mesma máquina e mesmo dispositivo** em todas as execuções (regra 5). O hardware vai no artigo.
 
 ---
 
 ## 8. Contratos propostos
 
-> Mudança de contrato: precisa de aprovação (regra 7) e entra no `guia.md`, seção 5, na mesma entrega. Versão
+> Mudança de contrato: precisa de aprovação (regra 6) e entra no `guia.md`, seção 5, na mesma entrega. Versão
 > *minor* do guia: as linhas antigas do `raw.csv` continuam válidas.
 
 **8.1 `glossario.json`** (por vídeo, em `data/derived/<v>/`):
@@ -368,7 +368,7 @@ escopo extra. Parar sempre na fronteira de uma trilha, nunca no meio de uma fase
 
 ## 10. Dados, direitos e ambiente
 
-- **Vídeos do curso** (comerciais, sem licença): só banco de testes local (regra 4). Nada deles vai para o git,
+- **Vídeos do curso** (comerciais, sem licença): só banco de testes local. Nada deles vai para o git,
   o artigo ou os slides: nem quadros, nem trechos de áudio, nem transcrições, nem a legenda queimada. Se a
   equipe quiser citar resultados, pedir autorização `[VALIDAR]`. O `.gitignore` cobre `*.mp4` e `*.wav`, mas
   **não a pasta**: PNG, JSON e SRT gerados dentro dela apareceriam como não rastreados. Sugestão:
@@ -376,7 +376,7 @@ escopo extra. Parar sempre na fronteira de uma trilha, nunca no meio de uma fase
 - **Pessoas nos vídeos:** não identificar nem reproduzir imagem.
 - **Legenda queimada** de `VP(4)` e `VP(5)`: origem desconhecida, possivelmente automática. **Não serve de
   gabarito** (regra 3). Serve de caso de estresse do rastreio.
-- **Ambiente (o usuário executa; regra 8):**
+- **Ambiente (o usuário executa; regra 7):**
   - Tesseract e o idioma português: `sudo pacman -S tesseract tesseract-data-por`.
   - GPU: o host não tem cuBLAS (o `ldconfig` não lista nenhuma biblioteca CUDA). Instalar o CUDA 12 ou
     usar o contêiner com o NVIDIA Container
@@ -442,7 +442,7 @@ Sem rede e sem carregar modelo (regra do projeto).
 | # | Decisão | Proposta | Quem |
 |---|---|---|---|
 | C1 | A F10 entra no escopo? Qual trilha? | Opcional, ao lado da F8 e da F9; começar pela mínima e decidir a próxima depois da Fase 3 | Equipe |
-| C2 | A condição `limpo_vocab` (I5) usa `initial_prompt`, que (S6) só vale na 1ª janela. Trocar por `hotwords`, manter as duas ou só documentar? | Rodar as duas e relatar a diferença. **Muda o número da I5** (regra 7) | Equipe |
+| C2 | A condição `limpo_vocab` (I5) usa `initial_prompt`, que (S6) só vale na 1ª janela. Trocar por `hotwords`, manter as duas ou só documentar? | Rodar as duas e relatar a diferença. **Muda o número da I5** (regra 6) | Equipe |
 | C3 | `extract.slides` mede mediana e fundo liso dentro da ROI (muda o comportamento do extrator) | Sim, com teste de regressão e registro em `docs/decisoes.md` (D14) | Equipe |
 | C4 | Regra de siglas e termos nas regras de transcrição do README, **antes** do gabarito: escrever "CMN" como no material da aula, ou soletrar? | Como no material da aula, sem pontos | Equipe |
 | C5 | Contrato do `raw.csv` (seção 8.3) e regra "vazamento" do `clean_segments` (muda o WER) | Como na seção 8.3 e 5.4 | Equipe |

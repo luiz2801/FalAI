@@ -297,7 +297,7 @@ def fig6_calibration() -> None:
     _save_fig(fig, "fig6_calibracao_confianca")
 
 
-# ------------------------------------------------------------------ análise de erros (regra 11)
+# ------------------------------------------------------------------ análise de erros (regra 10)
 def table5_errors() -> None:
     """Erros classificados à mão no FalAI Studio (results/erros.csv): contagem por modelo × categoria."""
     arq = RESULTS / "erros.csv"

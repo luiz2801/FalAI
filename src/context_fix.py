@@ -2,7 +2,7 @@
 
 Sem modelo. Trabalha sobre os segmentos do `stt.transcribe` (com `words` e `probability`) e sobre o plano de
 intervalos de `context.plan_intervals`, e **só olha os termos do slide visível naquele instante**. Cada troca
-vai para o registro de correções (para auditoria humana, regra 11). Regras (docs/plano_contexto_cruzado.md, 5.5):
+vai para o registro de correções (para auditoria humana, regra 10). Regras (docs/plano_contexto_cruzado.md, 5.5):
 
   R1  palavra(s) de baixa confiança (p < tau) cuja pronúncia (chave fonética do português) é parecida o
       bastante com uma sigla ou um nome do slide: "Bassim" -> "BACEN", "bassé" -> "BACEN";

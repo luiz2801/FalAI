@@ -16,7 +16,7 @@ foram juntados neste repositório. Decisões tomadas pelo usuário:
 | D3 | Gabarito | Humano (regra 3) | Mantido. O comando que gerava rascunho de gabarito com `large-v3` foi **removido** | `[DECIDIDO]` |
 | D4 | Convenções | `data/`, `results/raw.csv`, `.vtt`, identificadores em inglês | Mantidas. O código do outro plano foi reescrito nos módulos do guia; a interface Gradio deu lugar à página estática `web/` | `[DECIDIDO]` |
 
-Escolhas de implementação que mudam números (regra 7) e ficam como `[PREMISSA]` até a equipe revisar:
+Escolhas de implementação que mudam números (regra 6) e ficam como `[PREMISSA]` até a equipe revisar:
 
 - **Filtro de alucinações** (`stt.clean_segments`, ligado por padrão): remove segmentos que são frases
   conhecidas de alucinação do Whisper em silêncio ("Legendas pela comunidade Amara.org" etc.) e repetições
@@ -90,7 +90,7 @@ reaproveitando o visualizador. Não muda nenhum número: lê o `raw.csv` e roda 
 
 | # | Decisão | Status |
 |---|---|---|
-| D12 | Categorias da análise de erros (regra 11), gravadas em `results/erros.csv`: `nome_proprio`, `sigla`, `numero`, `termo_tecnico`, `sotaque`, `ruido`, `hesitacao`, `normalizacao`, `alucinacao`, `outro`. As cinco do CLAUDE.md mais termo técnico (liga com a I5), hesitação (fala espontânea), normalização (grafia que o `norm` não iguala, como "u f p a" × "ufpa"), alucinação (texto sem fala correspondente) e outro | `[PREMISSA]` revisar com a equipe antes de classificar |
+| D12 | Categorias da análise de erros (regra 10), gravadas em `results/erros.csv`: `nome_proprio`, `sigla`, `numero`, `termo_tecnico`, `sotaque`, `ruido`, `hesitacao`, `normalizacao`, `alucinacao`, `outro`. As cinco do CLAUDE.md mais termo técnico (liga com a I5), hesitação (fala espontânea), normalização (grafia que o `norm` não iguala, como "u f p a" × "ufpa"), alucinação (texto sem fala correspondente) e outro | `[PREMISSA]` revisar com a equipe antes de classificar |
 | D13 | Classifica-se o **trecho** do alinhamento (sequência contígua de substituições, remoções ou inserções), não a palavra: um trecho = uma marcação. A tabela 5 conta trechos, não é uma taxa | `[PREMISSA]` |
 
 ## 2026-11-12 — F10: o slide como contexto (docs/plano_contexto_cruzado.md)
@@ -108,7 +108,7 @@ usados nos diagnósticos são só banco de testes local (D20).
 | D17 | `stt.resolve_device("auto")` só escolhe CUDA se `libcublas.so.12` carrega; senão cai para CPU/int8 com um aviso. `hardware.json` ganha `device_auto` (o que o `auto` de fato usa) | `[PREMISSA]` (C9 do plano; reversível: `--device cuda` força a GPU) |
 | D18 | **Contratos novos.** `raw.csv`: condição `<ruído>@<modo>` (`limpo@L`, `snr10@L+F`; modos B0, G, P, L, L+F, O), métricas `acerto_termos_slide`, `acerto_termos_fora`, `falsos_positivos`, `taxa_alteracao`, `precisao_correcoes` e a linha `tempo_ctx`. Arquivos: `panel.json`, `ocr.json`, `glossario.json`, `correcoes.jsonl`, `correcoes_auditoria.csv`, `calibracao.csv`, `<v>.slides_t.json`, `<v>.termos.tsv` (guia, 5.12 a 5.17). As linhas antigas continuam válidas | `[PREMISSA]` (C5 e C6) |
 | D19 | **Desenho da avaliação.** Controles: placebo (P: termos de outro vídeo, mesmo tamanho e tipos, fora dos termos do trecho), oráculo (O: o `terms.txt` humano), o B0 e o `acerto_termos_fora` (termos que o slide não tem). `acerto_termos` usa só o `terms.txt` **humano**, nunca termos do OCR (circularidade). A precisão das correções vem de auditoria humana ouvindo o áudio (tela Correções do Studio, `context_audit.py consolidate`). Camada A (banco de testes local): auditoria e gabarito parcial de termos; camada B (dataset oficial): a matriz completa | `[PREMISSA]` |
-| D20 | Os 15 vídeos de `economia do dia cb/` (curso comercial, sem licença) são **só banco de testes local**: ficam fora do git, do Docker, do artigo e dos slides (regra 4). A pasta entrou no `.gitignore` e no `.dockerignore` | `[DECIDIDO]` pelo usuário ("usa como testes"); `[VALIDAR]` autorização para citar resultados |
+| D20 | Os 15 vídeos de `economia do dia cb/` (curso comercial, sem licença) são **só banco de testes local**: ficam fora do git, do Docker, do artigo e dos slides. A pasta entrou no `.gitignore` e no `.dockerignore` | `[DECIDIDO]` pelo usuário ("usa como testes"); `[VALIDAR]` autorização para citar resultados |
 
 **Limites conhecidos do `find_panel` e do `slides` com painel** (conferidos nos 15 vídeos de teste): (a) painel de texto muito denso, ou com a câmera sobrepondo um canto, funciona, mas a miniatura que muda de tamanho no meio do slide (`VP(9)`, aos 66 s) o divide em dois episódios; (b) o painel vazio no fim de um vídeo (`VP(7)`, 3 s) sai como um slide sem texto; (c) cartão de título num cenário virtual (`VP(10)`) é pego pela metade, e os cartões pequenos (`VP(6)`, `VP(11)`) não geram painel; (d) gravação de site com rolagem e legenda queimada (`VP(4)`, `VP(5)`) não gera slides (fora do escopo); (e) o título que fica numa fita sobre a borda do painel entra na caixa do OCR, mas não no rastreio.
 
@@ -127,4 +127,4 @@ Um trecho de 3 min (95 a 275 s) do vídeo `VP`, em que o slide "CMN" mostra "BAC
 | # | Decisão | Status |
 |---|---|---|
 | D21 | A documentação deixa de supor a RTX 3060. Requisitos genéricos (4 núcleos, 8 GB, GPU opcional), escolha do dispositivo por `--device auto/cpu/cuda` e instalação por distribuição (README, `guia.md` 3.0). As máquinas usadas viram um registro em `guia.md` §1. O `docker-compose.yml` deixa de reservar a GPU e roda em CPU; a reserva foi para o override opcional `docker-compose.gpu.yml`. Muda a decisão 8 (execução) e a 14 (hardware) do CLAUDE.md. **Código Python e saídas não mudaram.** | `[PREMISSA]` reversível. Pedido do usuário |
-| D22 | **Lacuna conhecida, não corrigida:** `results/hardware.json` registra o `device_auto` (o que o `auto` escolheria) e é sobrescrito a cada execução, e o `raw.csv` não tem coluna de dispositivo. Rodar com `--device cpu` numa máquina com GPU grava `device_auto: cuda`. Sugestão: gravar o `--device` efetivo e o `compute_type` (muda o contrato de arquivo: pede aval, regra 7) | `[PENDENTE]` |
+| D22 | **Lacuna conhecida, não corrigida:** `results/hardware.json` registra o `device_auto` (o que o `auto` escolheria) e é sobrescrito a cada execução, e o `raw.csv` não tem coluna de dispositivo. Rodar com `--device cpu` numa máquina com GPU grava `device_auto: cuda`. Sugestão: gravar o `--device` efetivo e o `compute_type` (muda o contrato de arquivo: pede aval, regra 6) | `[PENDENTE]` |

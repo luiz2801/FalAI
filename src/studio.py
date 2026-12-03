@@ -822,7 +822,7 @@ def media(video: str, cond: str) -> FileResponse:
     return FileResponse(f, media_type="audio/wav")
 
 
-# ================================================================== análise de erros (regra 11)
+# ================================================================== análise de erros (regra 10)
 @app.get("/api/errors/sources")
 def err_sources() -> list[dict]:
     return _hyp_sources()

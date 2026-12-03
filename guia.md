@@ -138,7 +138,7 @@ pipeline.py: aulaNN.mp4 ──► transcrição + keyframes (+ resumo) ──►
 4. O WER pode diferir na terceira casa decimal entre `cpu/int8` e `cuda/float16`; trate como parte do ambiente, não como erro.
 5. Confirme o que o `auto` escolheu: `uv run python -c "import sys; sys.path.insert(0,'src'); import stt; print(stt.resolve_device('auto'))"`.
 
-Comandos de sistema (FFmpeg, Tesseract `por`, Docker, NVIDIA Container Toolkit) por distribuição: README, seções "Instalação". O usuário os executa (CLAUDE.md, regra 8).
+Comandos de sistema (FFmpeg, Tesseract `por`, Docker, NVIDIA Container Toolkit) por distribuição: README, seções "Instalação". O usuário os executa (CLAUDE.md, regra 7).
 
 ### Tabela de comandos
 
@@ -258,7 +258,7 @@ O que procurar e o que fazer:
 | Cartões de logo (abertura e encerramento) aparecem | Parecem slides | Apague à mão por ora; ainda não há filtro |
 | Nenhum slide, ou menos do que o esperado | Slide com fundo de imagem ou degradê | Veja a armadilha 16 (limites conhecidos) |
 
-Cada mudança de limiar que alterar o resultado deve ir para `docs/decisoes.md` (CLAUDE.md, regra 7). As sugestões acima de `--step-s 0,25` e `--keep-thr 0,95` são orientação, não foram testadas em vídeo real.
+Cada mudança de limiar que alterar o resultado deve ir para `docs/decisoes.md` (CLAUDE.md, regra 6). As sugestões acima de `--step-s 0,25` e `--keep-thr 0,95` são orientação, não foram testadas em vídeo real.
 
 **6. Regerar.** Rodar de novo **sobrescreve** `NNNN.png` e o `frames.json`, mas **não apaga** PNGs antigos. Se o número de slides diminuir, sobram arquivos que o `frames.json` não lista. Apague a pasta `frames/` antes de regerar, ou use `--out` com uma pasta nova.
 
@@ -463,7 +463,7 @@ Funções puras. Nenhuma lê arquivo.
 |---|---|
 | `norm(t) -> str` | Minúsculas, pontuação trocada por espaço (`[^\w\s]`), acentos mantidos, espaços colapsados. **É a única normalização do projeto.** |
 | `wer(ref, hyp)`, `cer(ref, hyp)` | `jiwer` sobre os textos normalizados. Referência vazia → `ValueError` |
-| `wer_detail(ref, hyp)` | WER com substituições, remoções, inserções e tamanho da referência (análise de erros, regra 11) |
+| `wer_detail(ref, hyp)` | WER com substituições, remoções, inserções e tamanho da referência (análise de erros, regra 10) |
 | `align(ref, hyp)` | O alinhamento do WER em trechos `equal`/`substitute`/`delete`/`insert`, com as palavras normalizadas de cada lado. Base da tela Erros do Studio |
 | `word_pr(ref, hyp) -> (precisao, recall)` | Multiconjunto de palavras; ignora a ordem |
 | `rtf(tempo_proc_s, duracao_s)` | Tempo de processamento / duração da mídia |
@@ -483,7 +483,7 @@ Funções puras. Nenhuma lê arquivo.
 - `--vocab` acrescenta a condição `limpo_vocab` (I5); `--no-clean` desliga o filtro de alucinações e rotula o modelo como `<modelo>-semfiltro`;
 - pula o que já está no CSV (`--redo` refaz).
 
-**F9** (`--summaries`): transcreve cada vídeo inteiro de `data/raw/` com cada modelo (reaproveita em `data/derived/<video>/summary/`), gera `--reps` resumos (padrão 2) e grava `tempo_llm` e `custo_usd`. O backend `claude` exige `--confirm-paid` (regra 12).
+**F9** (`--summaries`): transcreve cada vídeo inteiro de `data/raw/` com cada modelo (reaproveita em `data/derived/<video>/summary/`), gera `--reps` resumos (padrão 2) e grava `tempo_llm` e `custo_usd`. O backend `claude` exige `--confirm-paid` (regra 11).
 
 **F10** (`--context B0 G P L L+F O`): para cada vídeo com trecho, gabarito **e** `data/derived/<v>/glossario.json` (`context.py glossary`), por modelo e condição de ruído, roda cada modo de `context_stt.transcribe_context` e grava as condições `<ruído>@<modo>` (`limpo@L`, `snr10@L+F`). Por repetição: `wer`, `cer`, `acerto_termos`, `acerto_termos_slide`, `acerto_termos_fora` (os termos do `terms.txt` humano divididos por `context.split_terms`), `falsos_positivos` e `taxa_alteracao` (contra o B0 do mesmo vídeo e ruído, que roda uma vez sem ser gravado, a menos que se peça `B0`). Também `tempo_ctx` por vídeo (OCR e glossário, de `ocr.json`; RTF sobre o vídeo inteiro) e a carga do modelo (uma vez). Mesmo protocolo da RQ1: carga e aquecimento fora do tempo, só a inferência no RTF, `--reps`, `--no-clean`, `--redo` e retomada pelo `raw.csv`. `P` usa o glossário do próximo vídeo da lista (exige ≥ 2 vídeos); `O` exige `data/gt/terms.txt`. Opções: `--via hotwords|initial_prompt`, `--margin-s`, `--lead-s`, `--lag-s`, `--no-carry`, `--max-terms`, `--tau`, `--s-min`. A hipótese e as correções da repetição 1 ficam em `data/derived/<v>/stt/<v>.<modelo>.<cond>@<modo>.{json,vtt,...}` e `.correcoes.jsonl`.
 
@@ -557,7 +557,7 @@ Regras que a GUI respeita:
 
 - **Números só do `raw.csv`** (regra 2): a tela Resultados agrega com `report.load` (duplicata vale a última linha) e mostra média ± desvio (n), com o mesmo desvio de `report._mean_sd` (0 quando n = 1). Erros e A/B mostram a média do `raw.csv` para aquele vídeo/modelo/condição. As contagens S/D/I da tela Erros vêm do alinhamento e servem à análise, não ao artigo.
 - **Gabarito humano** (regra 3): a tela Gabarito não mostra saída de modelo. Salvar um gabarito ou mudar o trecho de um vídeo que já tem linhas no `raw.csv` gera um aviso (o WER antigo usou o gabarito ou o trecho anterior; refaça com “refazer”). Mudar o trecho apaga os `.clip.*.wav` em cache do vídeo, porque `run_experiments.prepare_clip` só os gera se não existirem.
-- **API paga** (regra 12): resumo com Claude exige `confirm_paid` (HTTP 402 sem ele), na tela Processar e na de Experimentos.
+- **API paga** (regra 11): resumo com Claude exige `confirm_paid` (HTTP 402 sem ele), na tela Processar e na de Experimentos.
 - **Reprodutibilidade**: experimentos e relatório rodam como subprocesso, com o mesmo comando do CLI (mostrado na tela). Interromper mata o subprocesso; rodar de novo retoma, porque o script pula o que já está no `raw.csv`.
 
 Trabalhos: fila única (a GPU é uma só), em memória; somem ao reiniciar o servidor. O processamento de um vídeo roda no próprio processo e não pode ser interrompido no meio; experimentos e relatório podem. A etapa do processamento vem do prefixo das mensagens de `progress` do pipeline (`STT`, `Slides`, `Keyframes`, `OCR`, `Resumo`, `Demo`; constante `STAGES`), e o progresso dos experimentos conta as linhas `[hh:mm:ss] …` que o `run_experiments.py` imprime por combinação ou por resumo (`_DONE_LINE`). Se mudar essas mensagens, mude as constantes. `CONDITIONS`, `CONTEXTS` e `EXTS` repetem as de `run_experiments`; um teste confere.
@@ -645,7 +645,7 @@ Na tarefa `stt`, `modelo` pode ter o sufixo `-semfiltro` (`--no-clean`). Na tare
 
 **5.9 Vocabulário** `data/gt/terms.txt` (I5, opcional): um termo por linha; `#` comenta (ver `terms.example.txt`).
 
-**5.10 Erros classificados** `results/erros.csv` (regra 11; gravado pela tela Erros do Studio): `video,modelo,condicao,idx,tipo,ref,hyp,categoria,nota`. `idx` é a posição do trecho em `metrics.align(gabarito, hipótese)`; `tipo` é `substitute`, `delete` ou `insert`; `ref` e `hyp` são as palavras normalizadas do trecho (servem para detectar marcações desatualizadas quando o gabarito ou a hipótese muda); `categoria` é uma das chaves de D12. Uma linha por trecho marcado.
+**5.10 Erros classificados** `results/erros.csv` (regra 10; gravado pela tela Erros do Studio): `video,modelo,condicao,idx,tipo,ref,hyp,categoria,nota`. `idx` é a posição do trecho em `metrics.align(gabarito, hipótese)`; `tipo` é `substitute`, `delete` ou `insert`; `ref` e `hyp` são as palavras normalizadas do trecho (servem para detectar marcações desatualizadas quando o gabarito ou a hipótese muda); `categoria` é uma das chaves de D12. Uma linha por trecho marcado.
 
 **5.11 Licenças** `data/raw/licenses.json` (gravado pelo envio do Studio quando a licença é informada; o campo é opcional): `{"<arquivo>": "<licença/origem>"}`. Fica fora do git com `data/raw/`.
 
