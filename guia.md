@@ -540,7 +540,7 @@ Também: `backend_status(backend, model)` (motivo da indisponibilidade ou `None`
 
 ### 4.10 `src/studio.py` e `web/studio.html` (FalAI Studio, a GUI de trabalho)
 
-`uv run --extra gui python src/studio.py` → http://127.0.0.1:8000. Servidor FastAPI (extra `gui` do `pyproject.toml`) que serve `web/` e a API abaixo. Escuta só em 127.0.0.1, sem autenticação. A página é HTML e JS sem build, com tema claro e escuro e navegação por hash (`#lib`, `#run`, `#exp`, `#res`, `#gt`, `#err`, `#ab`).
+`uv run --extra gui python src/studio.py` → http://127.0.0.1:8000. Servidor FastAPI (extra `gui` do `pyproject.toml`) que serve `web/` e a API abaixo. Escuta só em 127.0.0.1, sem autenticação. A página é HTML e JS sem build, com tema claro e escuro e navegação por hash (`#lib`, `#run`, `#exp`, `#res`, `#gt`, `#err`, `#ab`, `#cor`). Guia de uso de cada tela, para a equipe: [docs/guia_studio.md](docs/guia_studio.md).
 
 | Tela | O que faz | Rotas | Grava |
 |---|---|---|---|
